@@ -1,0 +1,104 @@
+# ─────────────────────────────────────────────────────────────
+# 저장소에 넣지 않는 것 (README "저장소에 넣지 않는 것" 참고)
+# 원칙: 데이터 · 결과 파일은 기본으로 막고, 숫자만 든 파일만 아래 "예외"에서 하나씩 연다.
+# ─────────────────────────────────────────────────────────────
+
+# ── 1. 회의 녹음 · 녹화 · 소리 ──
+*.wav
+*.m4a
+*.mp3
+*.flac
+*.ogg
+*.opus
+*.webm
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.h264
+*.mjpeg
+*.raw
+*.pcm
+
+# ── 2. 데이터 · 받아쓰기 · 라벨 · 결과 (기본 막음) ──
+*.jsonl
+*.json
+*.csv
+*.tsv
+*.txt
+*.xlsx
+*.parquet
+*.npy
+*.npz
+*.pkl
+data/
+datasets/
+sessions/
+recordings/
+**/meeting*.json
+**/_hidden*
+**/*gold*/
+**/*정답*/
+**/*gold*.md
+**/*정답*.md
+
+# ── 3. 모델 · 체크포인트 ──
+*.gguf
+*.onnx
+*.onnx.data
+*.tflite
+*.task
+*.dlc
+*.bin
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+models/
+checkpoints/
+out/
+
+# ── 4. 비밀 · 설정 ──
+.secrets/
+*api_key*
+*apikey*
+*access_token*
+*.token
+.env
+.env.*
+*.pem
+**/settings.json
+
+# ── 5. 문서 바이너리 · 묶음 ──
+*.pptx
+*.ppt
+*.docx
+*.hwp
+*.pdf
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+~$*
+
+# ── 6. 환경 · 캐시 · 로그 ──
+.venv/
+venv/
+env/
+__pycache__/
+*.pyc
+node_modules/
+.ipynb_checkpoints/
+.DS_Store
+*.log
+logs/
+tts_cache/
+*.bak_*
+*.new
+
+# ─────────────────────────────────────────────────────────────
+# 예외 (숫자만 들었거나 코드에 꼭 필요한 파일) — 하나씩 이유와 함께 연다
+# ─────────────────────────────────────────────────────────────
+!requirements*.txt
+!**/package.json
+!**/*.example.json
