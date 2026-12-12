@@ -29,7 +29,7 @@ flowchart LR
 | [`app/`](app/) | 보드에서 실제로 도는 서비스 | 입력 → 이탈 판단 → 개입 → 기록 · 화면 |
 | [`training/`](training/) | 분류기 · Qwen LoRA 학습, 데이터센터 스크립트 | 이탈 판단 |
 | [`data_pipeline/`](data_pipeline/) | 합성 회의 만들기 · 라벨링 · 받아쓰기 잡음 | 데이터 |
-| [`experiments/`](experiments/) | 실험 E09~E49 — 실험마다 계획 · 미리 정한 판단 규칙 · 결과 숫자 · 전용 스크립트 | 근거 |
+| [`experiments/`](experiments/) | 실험 E09~E49 — 요소별(`stt` · `diarization` · `classifier` · `qwen` · `intervention` · `records` · `system`)로 나눠, 실험마다 계획 · 미리 정한 판단 규칙 · 결과 숫자 · 전용 스크립트 | 근거 |
 | [`tools/`](tools/) | 재생 시험 · 설문 · 분석 그래프 · 메시지함 같은 보조 도구 | — |
 | [`docs/`](docs/) | 설계 문서 · 결정 기록 · 진행기록 · 발표 자료 | — |
 
