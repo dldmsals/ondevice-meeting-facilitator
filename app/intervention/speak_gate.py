@@ -17,7 +17,7 @@
 import argparse, io, json, os, re, sys, collections
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, '..', '..', 'data_pipeline', 'labeling')); sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, '..', '..', 'data_pipeline', 'labeling')); sys.path.insert(0, os.path.join(HERE, '..', '..', 'training', 'qwen_lora')); sys.path.insert(0, HERE)
 
 REDIRECT = re.compile(r'(얘기|이야기)가? ?(또 )?샜|돌아가(자|죠|요|ㄹ게|서|볼까)|돌아와서|다시 (본론|안건)|본론으로|그(건|거는|얘기는) (나중에|이따|따로)|얘기는 (그만|이따|나중에)')
 CLOSING = re.compile(r'오늘(은| 회의는)? ?(여기까지|이만)|수고(하셨|했어|하셨어|많으셨)|회의 ?(마치|끝내|마무리하)겠|(다들|모두) ?(고생|수고)')

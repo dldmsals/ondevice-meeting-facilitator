@@ -107,3 +107,6 @@ tts_cache/
 
 # 보드 주소 (맥마다 다름)
 .board_host
+
+# 라벨링 웹 페이지 결과물 (회의 글이 들어감, 틀 template.html만 올림)
+data_pipeline/labeling/web/label.html
