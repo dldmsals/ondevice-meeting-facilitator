@@ -62,7 +62,7 @@ flowchart LR
 이 저장소는 단계별 PR로 채운다.
 
 - [x] ① 뼈대 — 폴더 구조 · README · `.gitignore`
-- [ ] ② 서비스 코드 — `app/`
+- [x] ② 서비스 코드 — `app/`
 - [ ] ③ 이탈 판단 · 학습 코드 — `training/` · `data_pipeline/`
 - [ ] ④ 입력 쪽 연구 코드 — 받아쓰기 · 화자 분리 실험
 - [ ] ⑤ 문서 · 실험 기록 — `docs/` · `experiments/`

@@ -1,0 +1,833 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3b4cca">
+<title>회의 비서</title>
+<style>
+:root{
+  --bg:#f4f5f9; --card:#ffffff; --ink:#1c2030; --sub:#5d6478; --line:#e2e5ee; --soft:#eef0f7;
+  --pri:#3b4cca; --pri-ink:#ffffff; --pri-soft:#e6e9fb;
+  --fac:#8a3ffc; --fac-soft:#f1e8ff; --amber:#e08a00; --amber-soft:#fff3dd; --ok:#1f8f5f; --ok-soft:#e2f5ec; --bad:#c8363d; --bad-soft:#fde8e9;
+  --r:16px; --shadow:0 1px 2px rgba(20,24,40,.06),0 4px 16px rgba(20,24,40,.05);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#12141b; --card:#1b1e28; --ink:#eceef6; --sub:#a2a8bb; --line:#2c3040; --soft:#232736;
+    --pri:#7c8cff; --pri-ink:#0e1020; --pri-soft:#262c4f; --fac:#b48cff; --fac-soft:#2d2440; --amber:#ffb340; --amber-soft:#3a2d14;
+    --ok:#4cc38a; --ok-soft:#173226; --bad:#ff6b72; --bad-soft:#3d1d20; --shadow:none}
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:640px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom))}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0 14px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--pri);box-shadow:0 0 0 4px var(--pri-soft)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:13px;background:var(--soft);color:var(--sub);white-space:nowrap}
+.chip.ok{background:var(--ok-soft);color:var(--ok)} .chip.warn{background:var(--amber-soft);color:var(--amber)} .chip.bad{background:var(--bad-soft);color:var(--bad)}
+.card{background:var(--card);border-radius:var(--r);padding:18px;margin:0 0 14px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.card h2{font-size:17px;margin:0 0 4px} .card .hint{color:var(--sub);font-size:14px;margin:0 0 14px}
+h1{font-size:24px;margin:8px 0 6px} .lead{color:var(--sub);margin:0 0 18px}
+label.f{display:block;font-size:14px;color:var(--sub);margin:12px 0 6px}
+input[type=text],input[type=password],input[type=number],textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);outline:none}
+input:focus,textarea:focus{border-color:var(--pri);box-shadow:0 0 0 3px var(--pri-soft)}
+textarea{resize:vertical;min-height:44px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;background:var(--soft);padding:4px;border-radius:12px}
+.seg button{border:0;background:transparent;padding:10px 6px;border-radius:9px;cursor:pointer;font-size:15px;color:var(--sub)}
+.seg button.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:var(--shadow)}
+.seg.wrap4{grid-auto-flow:row;grid-template-columns:repeat(2,1fr)}
+.seg.wrap3{grid-auto-flow:row;grid-template-columns:repeat(3,1fr)}
+@media (min-width:480px){.seg.wrap4{grid-auto-flow:column;grid-template-columns:none}}
+.explain{font-size:13px;color:var(--sub);margin:8px 2px 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:13px 18px;font-weight:600;cursor:pointer;background:var(--soft);color:var(--ink);min-height:48px}
+.btn.pri{background:var(--pri);color:var(--pri-ink)} .btn.fac{background:var(--fac);color:#fff} .btn.bad{background:var(--bad-soft);color:var(--bad)}
+.btn.ghost{background:transparent;border:1px solid var(--line)} .btn.small{padding:8px 12px;min-height:38px;font-size:14px;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:default} .btn.block{width:100%}
+.row{display:flex;gap:10px;align-items:center} .row.fw{flex-wrap:wrap} .grow{flex:1;min-width:0}
+.bar-bottom{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:18px 16px calc(14px + env(safe-area-inset-bottom))}
+.bar-bottom .in{max-width:640px;margin:0 auto;display:flex;gap:10px}
+.agenda-item{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;background:var(--card)}
+.agenda-item .num{width:28px;height:28px;border-radius:50%;background:var(--pri-soft);color:var(--pri);display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+.icon-btn{border:0;background:var(--soft);width:36px;height:36px;border-radius:10px;cursor:pointer;color:var(--sub);flex:none;font-size:15px}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.toggle:first-of-type{border-top:0}
+.sw{position:relative;width:50px;height:30px;flex:none}
+.sw input{opacity:0;width:0;height:0} .sw span{position:absolute;inset:0;background:var(--line);border-radius:999px;transition:.2s;cursor:pointer}
+.sw span:before{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw input:checked+span{background:var(--pri)} .sw input:checked+span:before{transform:translateX(20px)}
+input[type=range]{width:100%;accent-color:var(--pri)}
+.stepper{display:flex;align-items:center;gap:12px} .stepper b{font-size:22px;min-width:28px;text-align:center}
+.list-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}
+.list-item:first-child{border-top:0}
+.muted{color:var(--sub);font-size:14px}
+.check{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:12px;background:var(--amber-soft);margin-top:12px;font-size:14px}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--pri);flex:none}
+.prog{display:flex;align-items:center;gap:10px;padding:8px 0}
+.spin{width:18px;height:18px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--pri);animation:sp 1s linear infinite;flex:none}
+.done-mark{width:18px;height:18px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-size:12px;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.cam{position:relative;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:16/9}
+.cam img{width:100%;height:100%;object-fit:fill;display:block}
+.cam .mark{position:absolute;transform:translate(-50%,-50%);background:var(--pri);color:#fff;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700;pointer-events:none}
+.seat{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.seat:first-child{border-top:0}
+.seat.talk{background:var(--pri-soft);border-radius:12px;margin:0 -8px;padding:10px 8px} .seat .chk{font-size:13px;color:var(--ok);font-weight:600}
+.spkmap{width:190px;height:190px;flex:none} .chknow{font-size:17px;font-weight:700} .warnline{font-size:14px;padding:10px 12px;border-radius:12px;background:var(--amber-soft);color:var(--amber);margin-top:10px}
+.warnline.bad{background:var(--bad-soft);color:var(--bad)}
+.avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;flex:none;font-size:14px}
+.now{background:linear-gradient(135deg,var(--pri),#5a3fd0);color:#fff;border:0}
+.now .k{opacity:.85;font-size:13px} .now .t{font-size:22px;font-weight:700;margin:2px 0 10px;line-height:1.3}
+.steps{display:flex;gap:6px;flex-wrap:wrap}
+.step{font-size:12px;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.18)}
+.step.cur{background:#fff;color:var(--pri);font-weight:700} .step.done{opacity:.6;text-decoration:line-through}
+.say{border-left:4px solid var(--fac);background:var(--fac-soft)}
+.say .q{font-size:18px;font-weight:600;line-height:1.45;margin:6px 0}
+.meter{height:8px;border-radius:999px;background:var(--soft);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--amber);border-radius:999px;transition:width .5s}
+.share-row{display:grid;grid-template-columns:72px 1fr 84px;gap:4px 10px;align-items:center;margin:8px 0;font-size:14px}
+.share-row .b{position:relative;height:12px;border-radius:999px;background:var(--soft);overflow:hidden}
+.share-row .b i{display:block;height:100%;border-radius:999px;transition:width .6s}
+.share-row .b em{position:absolute;top:0;bottom:0;width:2px;background:var(--sub)}
+.share-row .v{font-size:13px;text-align:right;white-space:nowrap}
+.share-row .note{grid-column:2/4;font-size:13px;color:var(--amber)}
+.share-row.talk .nm{font-weight:700}
+.cap{font-size:14px;color:var(--sub);padding:6px 0;border-top:1px dashed var(--line)}
+.cap:first-child{border-top:0}
+.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:50;max-width:90vw;opacity:0;transition:.25s;pointer-events:none}
+.toast.on{opacity:1}
+.modal{position:fixed;inset:0;background:rgba(10,12,20,.45);display:none;align-items:flex-end;justify-content:center;z-index:40}
+.modal.on{display:flex}
+.sheet{background:var(--card);width:100%;max-width:640px;border-radius:20px 20px 0 0;padding:22px 18px calc(18px + env(safe-area-inset-bottom))}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat div{background:var(--soft);border-radius:12px;padding:12px;text-align:center} .stat b{display:block;font-size:20px}
+.tag{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--sub);white-space:nowrap}
+.hidden{display:none!important}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shake{animation:shake .25s 2}
+.linkish{background:none;border:0;color:var(--pri);cursor:pointer;padding:0;font-weight:600}
+/* 결정 후보 카드 (D-131): 후보는 흐리게, 사람이 확정하면 진하게. 받아쓰기는 '들린 말'로 따로, 숫자는 표시 */
+.dc{border-top:1px solid var(--line);padding:12px 0;opacity:.6;transition:opacity .2s}
+.dc:first-child{border-top:0}
+.dc.ok{opacity:1}
+.dc .hd{display:flex;gap:8px;align-items:center}
+.dc .who{font-size:13px;color:var(--sub);margin-top:2px}
+.dc .heard{font-size:14px;color:var(--sub);margin:6px 0 8px;line-height:1.55;word-break:keep-all}
+.dc .final{font-size:16px;font-weight:600;margin:6px 0 4px;line-height:1.45}
+.dc textarea{min-height:64px;font-size:15px;margin:4px 0 6px}
+.num{background:var(--amber-soft);color:var(--ink);border-radius:4px;padding:0 3px;font-weight:700}
+.tag.warn{background:var(--amber-soft);color:var(--amber)} .tag.okt{background:var(--ok-soft);color:var(--ok)}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><span class="dot"></span>회의 비서</div>
+    <span id="boardChip" class="chip">연결 중…</span>
+  </header>
+
+  <!-- 홈 -->
+  <section id="v-home" class="hidden">
+    <h1>좋은 회의를 돕는 진행 보조</h1>
+    <p class="lead">안건을 넣고 시작하면, 얘기가 옆으로 새거나 길어질 때 알맞은 틈에 조용히 알려 드려요. 모든 처리는 이 기기 안에서 해요.</p>
+    <div id="liveBanner" class="card hidden" style="border-color:var(--pri)">
+      <div class="row"><div class="grow"><h2 style="margin:0">회의가 진행 중이에요</h2><div class="muted" id="liveBannerT"></div></div>
+      <button class="btn pri small" onclick="go('meeting')">들어가기</button></div>
+    </div>
+    <button class="btn pri block" id="newBtn" onclick="openCreate()">＋ 새 회의 만들기</button>
+    <div class="card" style="margin-top:14px"><h2>지난 회의</h2><div id="history">아직 없어요</div></div>
+  </section>
+
+  <!-- 회의 만들기 -->
+  <section id="v-create" class="hidden">
+    <div class="row" style="margin-bottom:8px"><button class="linkish" onclick="go('home')">‹ 처음으로</button></div>
+    <h1>새 회의</h1>
+    <div class="card">
+      <h2>어떤 모임인가요?</h2>
+      <p class="hint">고르면 그 모임에 맞는 진행 방식이 먼저 채워져요. 아래에서 바꿀 수 있어요.</p>
+      <div class="seg wrap4" id="kindSeg"></div>
+      <label class="f">회의 이름 (선택)</label>
+      <input type="text" id="title" placeholder="예: 겨울방학 계획" maxlength="40">
+      <div class="row" style="margin-top:12px"><span class="muted grow">저장해 둔 설정 불러오기</span>
+        <select id="presetSel" style="padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card)"></select></div>
+    </div>
+
+    <div class="card">
+      <h2>참석자</h2>
+      <div class="row"><span class="grow muted">몇 명인가요?</span>
+        <div class="stepper"><button class="icon-btn" onclick="setCount(-1)">−</button><b id="pCount">2</b><button class="icon-btn" onclick="setCount(1)">＋</button></div></div>
+      <div id="names"></div>
+    </div>
+
+    <div class="card">
+      <h2>안건</h2>
+      <p class="hint">진행 보조는 이 안건을 기준으로 얘기가 벗어났는지 판단해요. 키워드를 넣으면 더 잘 알아들어요.</p>
+      <div id="agendas"></div>
+      <button class="btn ghost block" onclick="addAgenda()">＋ 안건 추가</button>
+    </div>
+
+    <div class="card">
+      <h2>진행 보조</h2>
+      <label class="f">얼마나 자주 개입할까요?</label>
+      <div class="seg" id="freqSeg"></div>
+      <p class="explain" id="freqExplain"></p>
+      <label class="f">회의를 몇 분 안에 끝내고 싶나요?</label>
+      <div class="seg wrap3" id="targetSeg"></div>
+      <p class="explain" id="targetExplain"></p>
+      <label class="f">어떻게 알릴까요?</label>
+      <div class="seg" id="signalSeg"></div>
+      <p class="explain" id="signalExplain"></p>
+      <label class="f">말이 안 끊길 때는?</label>
+      <div class="seg" id="waitSeg"></div>
+      <p class="explain" id="waitExplain"></p>
+      <label class="f">회의 모드</label>
+      <div class="seg" id="privSeg"></div>
+      <p class="explain" id="privExplain"></p>
+    </div>
+
+    <div class="card" id="voiceCard">
+      <h2>목소리</h2>
+      <label class="f">말 빠르기 <b id="speedV"></b></label>
+      <input type="range" id="speed" min="1.0" max="1.5" step="0.1">
+      <label class="f">크기</label>
+      <div class="seg" id="volSeg"></div>
+      <button class="btn ghost block" style="margin-top:14px" onclick="preview()">🔊 기기 스피커로 미리 듣기</button>
+    </div>
+
+    <div class="card">
+      <h2>기록</h2>
+      <p class="hint">회의가 끝나면 안건별 시간과 진행 보조가 한 말, 발언 비율을 정리해 드려요. 회의록(받아쓰기 · 결정사항 · 할 일)은 글 파일로 받을 수 있어요. 기록은 이 기기 안에만 남아요.</p>
+      <div class="toggle"><div><b>녹음 남기기</b><div class="muted">회의가 끝나면 녹음 파일을 휴대폰으로 받을 수 있어요</div></div><label class="sw"><input type="checkbox" id="recAudio"><span></span></label></div>
+      <div class="toggle"><div><b>영상 저장</b><div class="muted">360 카메라 원본 (30분에 약 9GB)</div></div><label class="sw"><input type="checkbox" id="recVideo"><span></span></label></div>
+      <label class="check hidden" id="consentBox"><input type="checkbox" id="consent"><span>참석자 모두에게 소리·영상을 저장한다고 알리고 동의를 받았어요.</span></label>
+    </div>
+  </section>
+
+  <!-- 준비·자리 등록 -->
+  <section id="v-setup" class="hidden">
+    <h1 id="setupTitle">회의 준비 중</h1>
+    <p class="lead">처음 한 번만 해요. 준비되는 동안 자리를 등록해 주세요.</p>
+    <div class="card">
+      <div class="prog" id="pFac"><span class="spin"></span>진행 보조 준비 (분류기·판단 모델)</div>
+      <div class="prog" id="pTts"><span class="spin"></span>목소리 준비</div>
+      <div class="prog" id="pCam"><span class="spin"></span>카메라 준비</div>
+    </div>
+    <div class="card">
+      <h2>자리 등록</h2>
+      <p class="hint">[등록]을 누른 뒤, <b>그 사람 혼자</b> 3초 동안 말해 주세요. 누가 말하는지 알아듣는 데 써요. 서로 마주 보거나 조금 떨어져 앉으면 더 정확해요.</p>
+      <div id="seats"></div>
+    </div>
+    <div class="card" id="chkCard">
+      <div class="row"><h2 class="grow" style="margin:0">화자 분리 확인</h2><span class="chip" id="chkN"></span></div>
+      <p class="hint" style="margin-top:4px">등록이 끝나면 <b>한 사람씩</b> 말해 보세요. 말하는 사람 이름에 불이 들어오면 맞게 된 거예요. 그림 가운데가 마이크, 둘레의 점이 등록한 자리예요.</p>
+      <div class="row fw" style="align-items:center;gap:16px">
+        <svg class="spkmap" id="spkMap" viewBox="0 0 220 220" aria-label="자리 방향 그림"></svg>
+        <div class="grow"><div class="muted" style="font-size:13px">지금 들리는 사람</div><div class="chknow" id="chkNow">-</div></div>
+      </div>
+      <div id="chkWarn"></div>
+    </div>
+    <div class="card">
+      <h2>카메라에서 얼굴 표시 (선택)</h2>
+      <p class="hint">사람을 고르고 화면에서 그 사람 얼굴을 누르세요. 세 명 이상이면 목소리 방향이 잘못 등록돼도 얼굴 위치로 바로잡아요. 가까이 앉은 사람은 입 움직임도 참고해요.</p>
+      <div class="row fw" id="camPick" style="margin-bottom:10px"></div>
+      <div class="cam" id="camBox"><img id="camImg" alt="카메라"></div>
+    </div>
+    <button class="btn ghost block" onclick="cmd('test')">🔊 스피커·LED 시험</button>
+  </section>
+
+  <!-- 회의 중 -->
+  <section id="v-meeting" class="hidden">
+    <div class="row" style="margin-bottom:10px">
+      <span class="chip ok" id="recChip">● 진행 중</span><span class="chip" id="elapsed">0:00</span><span class="grow"></span>
+      <button class="btn small ghost" id="muteBtn" onclick="toggleMute()">🔈 잠시 조용히</button>
+    </div>
+    <div class="card now">
+      <div class="k" id="nowK">지금 안건</div>
+      <div class="t" id="nowT">-</div>
+      <div class="steps" id="steps"></div>
+      <div class="k hidden" id="paceK" style="margin-top:10px"></div>
+      <button class="btn block" style="margin-top:14px;background:rgba(255,255,255,.95);color:var(--pri)" onclick="nextAgenda()">다음 안건으로 넘어가기 ›</button>
+      <button class="btn block small" style="margin-top:8px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6)" onclick="openAg()">+ 안건 추가</button>
+    </div>
+    <div class="card hidden" id="driftCard">
+      <div class="row"><b class="grow">안건 밖 얘기</b><span class="muted" id="driftS"></span></div>
+      <div class="meter" style="margin-top:8px"><i id="driftBar" style="width:0"></i></div>
+      <p class="explain">계속 이어지면 진행 보조가 알맞은 틈에 알려 드려요.</p>
+    </div>
+    <div class="card say hidden" id="sayCard">
+      <div class="row"><b class="grow" style="color:var(--fac)">진행 보조</b><span class="tag" id="sayTag">아직 없음</span></div>
+      <div class="q" id="sayQ">얘기가 안건에서 벗어나거나 안건을 넘길 때 여기에 보여요.</div>
+      <div class="muted" id="sayWhen"></div>
+    </div>
+    <div class="card" id="decCard">
+      <div class="row"><h2 class="grow" style="margin:0">결정 후보</h2><span class="muted" id="decN"></span></div>
+      <p class="explain" style="margin-top:4px">정한 것 같은 말을 흐리게 띄워요. 눌러서 확정해야 기록에 남아요. 받아쓰기라 글자가 틀릴 수 있으니 확정할 때 고쳐 주세요.</p>
+      <div id="decList" style="margin-top:6px"></div>
+    </div>
+    <div class="card">
+      <div class="row"><h2 class="grow" style="margin:0">누가 얼마나 말했나</h2><span class="muted">세로 선 = 똑같이 나눈 몫</span></div>
+      <div id="shares" style="margin-top:10px"></div>
+    </div>
+    <div class="card">
+      <div class="row"><h2 class="grow" style="margin:0">자막</h2><label class="sw"><input type="checkbox" id="capOn"><span></span></label></div>
+      <div id="caps" class="hidden" style="margin-top:8px"></div>
+    </div>
+  </section>
+
+  <!-- 끝나는 중 -->
+  <section id="v-ending" class="hidden">
+    <div class="card" style="text-align:center;padding:40px 18px"><div class="spin" style="margin:0 auto 14px;width:32px;height:32px"></div><h2>회의 기록을 정리하고 있어요</h2><p class="muted">마지막 발언까지 받아 적는 중이에요. 잠시만 기다려 주세요.</p></div>
+  </section>
+
+  <!-- 회의 기록 -->
+  <section id="v-summary" class="hidden">
+    <div class="row" style="margin-bottom:8px"><button class="linkish" onclick="go('home')">‹ 처음으로</button></div>
+    <h1 id="sumT">회의 기록</h1>
+    <p class="lead" id="sumD"></p>
+    <div class="stat" style="margin-bottom:14px"><div><b id="sumMin">-</b><span class="muted">분</span></div><div><b id="sumUtt">-</b><span class="muted">발언</span></div><div><b id="sumSay">-</b><span class="muted">진행 보조</span></div></div>
+    <div class="card" id="sumFiles"><h2>기록 받기</h2>
+      <div class="row fw"><button class="btn pri" id="minBtn" onclick="getFile('minutes')">회의록 받기 (글)</button><button class="btn ghost" id="audioBtn" onclick="getFile('audio')">녹음 받기</button></div>
+      <p class="explain" id="filesX">회의록에는 안건 · 결정사항 · 할 일 · 진행 보조가 한 말 · 받아쓰기 전체가 들어가요. 결정사항 · 할 일은 확정한 것만 넣어요.</p>
+      <p class="explain" id="audioX"></p></div>
+    <div class="card hidden" id="sumPaceCard"><h2>목표 시간</h2><div id="sumPace"></div></div>
+    <div class="card"><h2>안건별</h2><div id="sumAg"></div></div>
+    <div class="card hidden" id="sumDecCard"><h2>정한 것</h2><div id="sumDec"></div></div>
+    <div class="card hidden" id="sumCandCard"><div class="row"><h2 class="grow" style="margin:0">확인 안 한 결정 후보</h2><span class="muted" id="sumCandN"></span></div><p class="explain" id="sumCandX" style="margin-top:4px"></p><div id="sumCand" style="margin-top:6px"></div></div>
+    <div class="card"><h2>발언 비율</h2><div id="sumShare"></div></div>
+    <div class="card"><h2>진행 보조가 한 말</h2><div id="sumSays"></div></div>
+  </section>
+</div>
+
+<div class="bar-bottom hidden" id="bbCreate"><div class="in">
+  <button class="btn ghost" onclick="savePreset()">설정 저장</button>
+  <button class="btn pri grow" id="startBtn" onclick="startMeeting()">회의 준비 시작</button>
+</div></div>
+<div class="bar-bottom hidden" id="bbSetup"><div class="in">
+  <button class="btn bad" onclick="askEnd()">취소</button>
+  <button class="btn pri grow" id="beginBtn" disabled onclick="beginMeeting()">회의 시작</button>
+</div></div>
+<div class="bar-bottom hidden" id="bbMeeting"><div class="in">
+  <button class="btn bad block" onclick="askEnd()">회의 끝내기</button>
+</div></div>
+
+<div class="modal" id="pinModal"><div class="sheet">
+  <h2 style="margin-top:0">PIN을 넣어 주세요</h2>
+  <p class="muted">이 기기를 쓰려면 기기 관리자에게 받은 PIN 4자리가 필요해요.</p>
+  <input type="password" id="pinIn" inputmode="numeric" maxlength="8" placeholder="PIN" autocomplete="off">
+  <p id="pinErr" class="hidden" style="color:var(--bad);font-size:14px;margin:8px 2px 0">PIN이 맞지 않아요. 다시 넣어 주세요.</p>
+  <div class="row" style="margin-top:12px"><button class="btn ghost grow" onclick="cancelPin()">취소</button><button class="btn pri grow" onclick="submitPin()">확인</button></div>
+</div></div>
+<div class="modal" id="agModal"><div class="sheet">
+  <h2 style="margin-top:0">안건 추가</h2>
+  <p class="muted" style="margin-top:0">맨 뒤에 붙어요. 지금 안건은 그대로예요 — 차례가 되면 '다음 안건으로 넘어가기'를 누르거나 안건 이름을 말해 주세요.</p>
+  <input type="text" id="agT" placeholder="안건 제목 — 예: 여름 휴가" maxlength="40" autocomplete="off">
+  <input type="text" id="agK" style="margin-top:8px" placeholder="키워드 (쉼표로, 선택) — 예: 숙소, 교통" maxlength="80" autocomplete="off">
+  <input type="text" id="agD" style="margin-top:8px" placeholder="무엇을 정하나요? (선택)" maxlength="80" autocomplete="off">
+  <div class="row" style="margin-top:12px"><button class="btn ghost grow" onclick="closeAg()">취소</button><button class="btn pri grow" id="agOk" onclick="submitAg()">추가</button></div>
+</div></div>
+<div class="modal" id="confirmModal"><div class="sheet">
+  <h2 style="margin-top:0" id="cfT"></h2><p class="muted" id="cfD"></p>
+  <div class="row"><button class="btn ghost grow" onclick="closeConfirm()">아니요</button><button class="btn bad grow" id="cfOk">네</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const COLORS = ['#3b4cca','#e0582f','#1f8f5f','#b0349a','#2a8cc4','#c08a00'];
+const FREQ_TXT = {
+  '적게': '안건 밖 얘기가 30초쯤 이어지고 확실할 때만 개입해요. 개입 사이는 최소 5분, 한 시간에 4번까지.',
+  '보통': '안건 밖 얘기가 20초쯤 이어지면 개입해요. 개입 사이는 최소 3분, 한 시간에 6번까지.',
+  '자주': '안건 밖 얘기가 15초쯤 이어지면 개입해요. 개입 사이는 최소 1분 30초, 한 시간에 10번까지.'};
+const SIGNAL = {voice:['목소리+LED','기기가 목소리로 알리고, 마이크 불빛으로도 보여 줘요.'], led:['LED만','말은 하지 않고 마이크 불빛(주황)으로만 알려요.'], screen:['화면만','소리·불빛 없이 이 화면에만 보여 줘요.']};
+const WAIT = {interrupt:['5초 뒤 끼어들기','말이 끝나는 틈을 기다리다가, 5초 안에 틈이 없으면 끼어들어요.'], wait:['틈 올 때까지만','말이 끊길 때만 말해요. 15초 동안 틈이 없으면 말하지 않아요.']};
+const PRIV = {normal:['일반','지금은 모든 처리를 이 기기 안에서 해요.'], confidential:['기밀','회의 내용이 이 기기 밖으로 절대 나가지 않게 해요 (바깥 서비스를 쓰는 기능은 꺼져요).']};
+const HOW = {turn_end:'말이 끝난 틈에', quiet:'조용할 때', max_wait:'끼어들어서', give_up:'틈이 없어 말 안 함', skipped:'소리 없이'};
+
+let S = {kind:'가정', title:'', participants:['',''], agendas:[{title:'',kw:'',desc:''}], freq:'보통', signal:'voice', wait:'interrupt', privacy:'normal', speed:1.3, volume:'크게', rec:{audio:false, video:false}, consent:false, target:null};
+let ST = null, M = null, es = null, view = 'home', camTarget = null, camTimer = null, caps = [], lastSay = null, tick = null;
+let PIN = localStorage.getItem('meetpin') || '';
+let CARDS = {}, editing = null, cardsDirty = false, SUMJ = null;   // 결정 후보 카드 (D-131)
+
+function toast(t){ const e=$('#toast'); e.textContent=t; e.classList.add('on'); clearTimeout(e._t); e._t=setTimeout(()=>e.classList.remove('on'),2600); }
+let pinWaiters = [];
+async function api(path, body){
+  for (let k=0; k<4; k++){
+    const o = body===undefined ? {headers:{'X-PIN':PIN}} : {method:'POST', headers:{'Content-Type':'application/json','X-PIN':PIN}, body:JSON.stringify(body)};
+    const r = await fetch(path, o);
+    if (r.status===403){ await new Promise((res,rej)=>{ pinWaiters.push({res,rej}); showPin(); }); continue; }   // PIN을 넣으면 하던 요청을 그대로 이어 가고, 취소하면 그만둔다
+    const j = await r.json().catch(()=>({}));
+    if (!r.ok) throw new Error(j.error || '요청이 실패했어요');
+    return j;
+  }
+  throw new Error('PIN');
+}
+function showPin(){
+  if ($('#pinModal').classList.contains('on')) return;
+  $('#pinErr').classList.add('hidden'); $('#pinIn').value='';
+  $('#pinModal').classList.add('on'); setTimeout(()=>$('#pinIn').focus(),50);
+}
+async function submitPin(){
+  const p=$('#pinIn').value.trim();
+  if (!p){ $('#pinIn').focus(); return; }
+  let ok=false;
+  try{ const r = await fetch('/api/pin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:p})}); ok=r.ok; }
+  catch(e){ toast('기기와 연결이 안 돼요'); return; }
+  if (ok){
+    PIN=p; localStorage.setItem('meetpin',p); $('#pinModal').classList.remove('on'); toast('확인됐어요'); connect();
+    const w=pinWaiters; pinWaiters=[]; w.forEach(x=>x.res());
+  } else {                                        // 틀림: 창 안에서 알려 주고 다시 넣게 한다
+    $('#pinErr').classList.remove('hidden'); $('#pinIn').value=''; $('#pinIn').focus();
+    const sh=$('#pinModal .sheet'); sh.classList.remove('shake'); void sh.offsetWidth; sh.classList.add('shake');
+  }
+}
+function cancelPin(){                             // 하던 동작은 그만두고 원래 화면으로
+  $('#pinModal').classList.remove('on');
+  const w=pinWaiters; pinWaiters=[]; w.forEach(x=>x.rej(new Error('PIN')));
+  if (w.length) toast('취소했어요');
+}
+$('#pinIn').addEventListener('keydown', e=>{ if (e.key==='Enter') submitPin(); if (e.key==='Escape') cancelPin(); });
+$('#pinModal').addEventListener('click', e=>{ if (e.target.id==='pinModal') cancelPin(); });
+$('#confirmModal').addEventListener('click', e=>{ if (e.target.id==='confirmModal') closeConfirm(); });
+function confirmBox(t,d,fn){ $('#cfT').textContent=t; $('#cfD').textContent=d; $('#cfOk').onclick=()=>{closeConfirm(); fn();}; $('#confirmModal').classList.add('on'); }
+function closeConfirm(){ $('#confirmModal').classList.remove('on'); }
+
+function go(v){
+  view=v;
+  for (const s of ['home','create','setup','meeting','ending','summary']) $('#v-'+s).classList.toggle('hidden', s!==v);
+  $('#bbCreate').classList.toggle('hidden', v!=='create');
+  $('#bbSetup').classList.toggle('hidden', v!=='setup');
+  $('#bbMeeting').classList.toggle('hidden', v!=='meeting');
+  clearInterval(camTimer); camTimer=null;
+  if (v==='setup'){ camTimer=setInterval(loadCam,1000); loadCam(); }
+  window.scrollTo(0,0);
+}
+function seg(el, items, cur, onpick){
+  el.innerHTML=''; for (const [k,lab] of items){ const b=document.createElement('button'); b.textContent=lab; b.className=k===cur?'on':''; b.onclick=()=>onpick(k); el.appendChild(b); }
+}
+function esc(t){ return String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+// ---------- 회의 만들기 ----------
+function applyKind(k){ const d=(ST&&ST.defaults&&ST.defaults[k])||{}; S.kind=k; Object.assign(S,{freq:d.freq||S.freq, signal:d.signal||S.signal, wait:d.wait||S.wait, privacy:d.privacy||S.privacy, speed:d.speed||S.speed, volume:d.volume||S.volume}); renderCreate(); }
+function renderCreate(){
+  seg($('#kindSeg'), (ST?ST.kinds:['가정','사내','학생','교직원']).map(k=>[k,k]), S.kind, applyKind);
+  $('#title').value=S.title;
+  $('#pCount').textContent=S.participants.length;
+  $('#names').innerHTML = S.participants.map((n,i)=>`<label class="f">참석자 ${i+1}</label><input type="text" data-name="${i}" value="${esc(n)}" placeholder="이름 (선택) — 예: ${['엄마','아빠','지민','준호','서연','민수'][i]}" maxlength="12">`).join('');
+  $('#agendas').innerHTML = S.agendas.map((a,i)=>`
+    <div class="agenda-item"><div class="row"><span class="num">${i+1}</span>
+      <input type="text" class="grow" data-ag="${i}" data-f="title" value="${esc(a.title)}" placeholder="안건 제목 — 예: 방학 용돈" maxlength="40">
+      <button class="icon-btn" title="위로" onclick="moveAg(${i},-1)">↑</button><button class="icon-btn" title="지우기" onclick="delAg(${i})">✕</button></div>
+      <input type="text" style="margin-top:8px" data-ag="${i}" data-f="kw" value="${esc(a.kw)}" placeholder="키워드 (쉼표로) — 예: 한 달 용돈, 교통비, 간식비" maxlength="80">
+      <input type="text" style="margin-top:8px" data-ag="${i}" data-f="desc" value="${esc(a.desc)}" placeholder="무엇을 정하나요? (선택)" maxlength="80">
+    </div>`).join('');
+  seg($('#freqSeg'), [['적게','적게'],['보통','보통'],['자주','자주']], S.freq, k=>{S.freq=k; renderCreate();});
+  $('#freqExplain').textContent = FREQ_TXT[S.freq] + (S.target ? ' 목표 시간을 정하면 기다리는 시간은 남은 시간에 맞춰 바뀌어요(아래).' : '');
+  seg($('#targetSeg'), [[0,'정하지 않음'], ...((ST&&ST.targets)||[15,30,45,60,90]).map(m=>[m, tLabel(m)])], S.target||0, k=>{S.target=+k||null; renderCreate();});
+  renderTargetExplain();
+  seg($('#signalSeg'), Object.entries(SIGNAL).map(([k,v])=>[k,v[0]]), S.signal, k=>{S.signal=k; renderCreate();});
+  $('#signalExplain').textContent = SIGNAL[S.signal][1];
+  seg($('#waitSeg'), Object.entries(WAIT).map(([k,v])=>[k,v[0]]), S.wait, k=>{S.wait=k; renderCreate();});
+  $('#waitExplain').textContent = WAIT[S.wait][1];
+  seg($('#privSeg'), Object.entries(PRIV).map(([k,v])=>[k,v[0]]), S.privacy, k=>{S.privacy=k; renderCreate();});
+  $('#privExplain').textContent = PRIV[S.privacy][1];
+  $('#voiceCard').classList.toggle('hidden', S.signal!=='voice');
+  $('#speed').value=S.speed; $('#speedV').textContent = S.speed.toFixed(1)+'배';
+  seg($('#volSeg'), [['보통','보통'],['크게','크게']], S.volume, k=>{S.volume=k; renderCreate();});
+  $('#recAudio').checked=S.rec.audio; $('#recVideo').checked=S.rec.video; $('#consent').checked=S.consent;
+  $('#consentBox').classList.toggle('hidden', !(S.rec.audio||S.rec.video));
+  renderPresetSel();
+}
+function renderPresetSel(){                       // 저장한 설정 목록만 다시 그린다 (입력 중인 칸을 건드리지 않게)
+  const ps = ST?Object.keys(ST.presets||{}):[];
+  const html = `<option value="">${ps.length?'고르기':'없음'}</option>` + ps.map(p=>`<option>${esc(p)}</option>`).join('');
+  if ($('#presetSel').innerHTML !== html) $('#presetSel').innerHTML = html;
+}
+document.addEventListener('input', e=>{
+  const t=e.target;
+  if (t.dataset.name!==undefined) S.participants[+t.dataset.name]=t.value;
+  if (t.dataset.ag!==undefined){ S.agendas[+t.dataset.ag][t.dataset.f]=t.value; if (t.dataset.f==='title') renderTargetExplain(); }
+  if (t.id==='title') S.title=t.value;
+  if (t.id==='speed'){ S.speed=parseFloat(t.value); $('#speedV').textContent=S.speed.toFixed(1)+'배'; }
+});
+document.addEventListener('change', e=>{
+  const t=e.target;
+  if (t.id==='recAudio'||t.id==='recVideo'){ S.rec={audio:$('#recAudio').checked, video:$('#recVideo').checked}; $('#consentBox').classList.toggle('hidden', !(S.rec.audio||S.rec.video)); }
+  if (t.id==='consent') S.consent=t.checked;
+  if (t.id==='presetSel' && t.value){ const p=ST.presets[t.value]; if (p){ S=Object.assign(S, JSON.parse(JSON.stringify(p))); renderCreate(); toast(`'${t.value}' 설정을 불러왔어요`);} }
+  if (t.id==='capOn') $('#caps').classList.toggle('hidden', !t.checked);
+});
+function setCount(d){ const n=Math.max(2,Math.min(6,S.participants.length+d)); while(S.participants.length<n) S.participants.push(''); S.participants.length=n; renderCreate(); }
+function addAgenda(){ if (S.agendas.length>=6) return toast('안건은 6개까지 넣을 수 있어요'); S.agendas.push({title:'',kw:'',desc:''}); renderCreate(); }
+function delAg(i){ if (S.agendas.length<=1){ S.agendas=[{title:'',kw:'',desc:''}]; } else S.agendas.splice(i,1); renderCreate(); }
+function moveAg(i,d){ const j=i+d; if (j<0||j>=S.agendas.length) return; [S.agendas[i],S.agendas[j]]=[S.agendas[j],S.agendas[i]]; renderCreate(); }
+function openCreate(){ if (ST && ST.board_busy) return toast(ST.board_busy); renderCreate(); go('create'); }
+function payload(){
+  return {kind:S.kind, title:S.title.trim(), participants:S.participants.map((n,i)=>n.trim()||`참석자 ${i+1}`),
+    agendas:S.agendas.filter(a=>a.title.trim()).map(a=>({title:a.title.trim(), kw:a.kw.split(',').map(x=>x.trim()).filter(Boolean), desc:a.desc.trim()})),
+    freq:S.freq, signal:S.signal, wait:S.wait, privacy:S.privacy, speed:S.speed, volume:S.volume, record:S.rec, consent:S.consent, target_min:S.target||null};
+}
+async function savePreset(){
+  const name = prompt('이 설정을 어떤 이름으로 저장할까요? (예: 우리 가족 회의)', S.title||S.kind+' 회의'); if (!name) return;
+  try{ const j=await api('/api/preset',{name, cfg:JSON.parse(JSON.stringify(S))}); ST.presets=j.presets; renderCreate(); toast('저장했어요'); }catch(e){ if(e.message!=='PIN') toast(e.message); }
+}
+async function preview(){ try{ const j=await api('/api/voice_preview',{speed:S.speed, volume:S.volume, privacy:S.privacy}); toast(j.fake?'가짜 보드라 소리는 나지 않아요':'기기 스피커에서 들어 보세요'); }catch(e){ if(e.message!=='PIN') toast(e.message); } }
+async function startMeeting(){
+  const p=payload();
+  if (!p.agendas.length) return toast('안건을 하나 이상 넣어 주세요');
+  if ((p.record.audio||p.record.video) && !p.consent) return toast('녹화 동의를 체크해 주세요');
+  $('#startBtn').disabled=true;
+  try{ await api('/api/start', p);
+    const keep=Object.assign({}, S); delete keep.title; delete keep.agendas; localStorage.setItem('lastCfg', JSON.stringify(keep));   // 12-07: 다음 회의엔 설정만 — 제목·안건은 비움(프리셋은 그대로 불러옴)
+    S.title=''; S.agendas=[{title:'',kw:'',desc:''}];
+    connect(); go('setup'); }
+  catch(e){ if(e.message!=='PIN') toast(e.message); }
+  finally{ $('#startBtn').disabled=false; }
+}
+
+// ---------- 준비·자리 등록 ----------
+function renderSetup(){
+  if (!M) return;
+  $('#setupTitle').textContent = M.title || '회의 준비 중';
+  const pr=(id,ok,lab)=>{ $(id).innerHTML=(ok?'<span class="done-mark">✓</span>':'<span class="spin"></span>')+lab; };
+  pr('#pFac', M.ready.fac, '진행 보조 준비 (분류기·판단 모델)');
+  pr('#pTts', M.ready.tts, M.signal==='voice'?'목소리 준비 (나올 문장을 미리 만들어 둬요)':'목소리 — 이번 회의는 쓰지 않아요');
+  pr('#pCam', M.ready.cam, '카메라 준비');
+  // 12-08 사용자 "다시 버튼이 안먹어 자리 등록때": 등록된 자리는 '등록됨'이 '듣는 중'을 가려 [다시]를 눌러도 화면이 그대로였다 → 듣는 중을 먼저.
+  // 듣는 동안 다른 [등록]·[다시]는 막는다(보드는 한 번에 한 자리 — 겹쳐 누르면 앞 자리 등록이 끝나지 않았다)
+  const busy = M._regging!=null;
+  $('#seats').innerHTML = M.names.map((n,i)=>{
+    const done=(M.reg||{})[i]!==undefined, now=M._regging===i;
+    const st = now ? '<span class="chip warn">듣는 중… 혼자 말해 주세요</span>' : (done ? '<span class="chip ok">등록됨</span>' : '');
+    return `<div class="seat" data-i="${i}"><span class="avatar" style="background:${COLORS[i%6]}">${esc(n.slice(0,1))}</span><b class="grow">${esc(n)} <span class="chk"></span></b>${st}<button class="btn small ${done?'ghost':'pri'}" ${busy?'disabled':''} onclick="reg(${i})">${done?'다시':'등록'}</button></div>`;
+  }).join('');
+  $('#camPick').innerHTML = M.names.map((n,i)=>`<button class="btn small ${camTarget===i?'pri':'ghost'}" onclick="camTarget=${i};renderSetup()">${esc(n)}</button>`).join('');
+  renderLiveCheck();
+  $('#beginBtn').disabled = !M.ready.fac;
+  $('#beginBtn').textContent = M.ready.fac ? '회의 시작' : '준비 중…';
+}
+// 12-08 사용자 "회의 시작전에 화자 분리 제대로 되었는지 확인할 수 있게": 등록 방향 그림 + 지금 들리는 사람 + 확인 표시 + 방향 겹침 알림.
+// 버튼이 있는 #seats는 다시 그리지 않고(누르는 중 사라지면 안 눌린다) 글·색만 바꾼다. 기준은 board_live와 같다(25° 안 = 그 자리, 45° 안 두 자리는 카메라로).
+const SEAT_TOL=25, SEAT_NEAR=45, HEARD_N=3;                       // 확인 = 0.5초 알림 3번(약 1.5초) 그 사람으로 들림
+function angGap(a,b){ return Math.abs(((a-b+540)%360)-180); }
+function seatDegs(){ return Object.entries(M.reg||{}).filter(([i,d])=>typeof d==='number').map(([i,d])=>[+i,d]); }
+function seatProblems(){
+  const S=seatDegs(), out=[];
+  for (let a=0;a<S.length;a++) for (let b=a+1;b<S.length;b++){ const g=Math.round(angGap(S[a][1],S[b][1]));
+    if (g<SEAT_TOL) out.push({bad:true, t:`${M.names[S[a][0]]}·${M.names[S[b][0]]} 자리 방향이 거의 같아요 (${g}°). 마이크로 가를 수 없어요 — 잘못 등록된 사람이 혼자 말하면서 [다시]를 눌러 주세요.`});
+    else if (g<SEAT_NEAR) out.push({bad:false, t:`${M.names[S[a][0]]}·${M.names[S[b][0]]} 자리가 가까워요 (${g}°). 아래 카메라에서 두 사람 얼굴을 표시하면 더 정확해요.`}); }
+  const w=M.seat_warn;                                             // 12-08: 보드가 카메라 얼굴 위치로 본 문제 (고치지 못한 것만)
+  if (w){ const nm=(w.i||[]).map(i=>M.names[i]).join('·');
+    out.push({bad:true, t: w.why==='cam_mismatch' ? `목소리 방향과 카메라 얼굴 위치가 안 맞아요 (${nm}). 누가 틀렸는지 몰라 고치지 못했어요 — 한 사람씩 혼자 말하면서 [다시]를 눌러 주세요.`
+      : w.why==='no_face' ? `${nm} 목소리 방향이 카메라 표시와 안 맞는데, 표시한 곳에 얼굴이 안 보여요. 아래 카메라에서 ${nm} 얼굴을 다시 눌러 주세요.`
+      : `${nm} 목소리 방향이 카메라 표시와 안 맞아요. 얼굴 위치대로 고치면 다른 사람 자리와 겹쳐요 — ${nm} 얼굴 표시가 맞는지 확인해 주세요.`}); }
+  return out;
+}
+function renderLiveCheck(){
+  if (!M || view!=='setup') return;
+  M._heard=M._heard||{};
+  const R=72, C=110, pos=(d,r=R)=>[C+r*Math.sin(d*Math.PI/180), C-r*Math.cos(d*Math.PI/180)];
+  let g=`<circle cx="${C}" cy="${C}" r="${R}" fill="none" stroke="var(--line)" stroke-width="2"/><circle cx="${C}" cy="${C}" r="7" fill="var(--sub)"/>`;
+  if (M.doa!=null){ const [x,y]=pos(M.doa), col=M.curSpk!=null?COLORS[M.curSpk%6]:'var(--sub)';
+    g+=`<line x1="${C}" y1="${C}" x2="${x}" y2="${y}" stroke="${col}" stroke-width="4" stroke-linecap="round" opacity=".8"/>`;
+    if (M.curSpk==null) g+=`<circle cx="${x}" cy="${y}" r="13" fill="var(--soft)" stroke="var(--sub)" stroke-width="2"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--sub)">?</text>`; }
+  const drawn=[];
+  for (const [i,d] of seatDegs()){ const r=drawn.some(e=>angGap(e,d)<20)?R+24:R, [x,y]=pos(d,r), on=M.curSpk===i; drawn.push(d);   // 거의 같은 방향이면 바깥으로 비켜 둘 다 보이게
+    g+=`<circle cx="${x}" cy="${y}" r="${on?19:15}" fill="${COLORS[i%6]}" ${on?'stroke="var(--pri-soft)" stroke-width="6"':''}/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${esc(M.names[i].slice(0,1))}</text>`; }
+  $('#spkMap').innerHTML=g;
+  $('#chkNow').textContent = M.curSpk!=null ? `🎙 ${M.names[M.curSpk]}` : (M.unk ? '등록 안 된 방향에서 소리가 나요' : '조용해요');
+  $('#chkNow').style.color = M.curSpk!=null ? COLORS[M.curSpk%6] : (M.unk ? 'var(--amber)' : 'var(--sub)');
+  document.querySelectorAll('#seats .seat').forEach(el=>{ const i=+el.dataset.i, done=(M.reg||{})[i]!==undefined;
+    el.classList.toggle('talk', M.curSpk===i);
+    el.querySelector('.chk').textContent = done && (M._heard[i]||0)>=HEARD_N ? '· 확인 ✓' : ''; });
+  const nReg=Object.keys(M.reg||{}).length, nOk=M.names.filter((_,i)=>(M.reg||{})[i]!==undefined && (M._heard[i]||0)>=HEARD_N).length;
+  $('#chkN').textContent=`확인 ${nOk} / ${M.names.length}`; $('#chkN').className='chip '+(nOk===M.names.length?'ok':'');
+  const W=seatProblems();
+  if ((M._unkN||0)>=4) W.push({bad:false, t:'등록한 자리가 아닌 방향에서 말소리가 자주 들려요. 그 사람 자리를 [다시] 등록해 주세요.'});
+  if (nReg<M.names.length) W.push({bad:false, t:`아직 등록 안 한 사람: ${M.names.filter((_,i)=>(M.reg||{})[i]===undefined).join(', ')}`});
+  $('#chkWarn').innerHTML=W.map(w=>`<div class="warnline ${w.bad?'bad':''}">${esc(w.t)}</div>`).join('');
+}
+function onLiveCheck(ev){                                          // 0.5초마다 (서버 'live')
+  M.unk=!!ev.unk; M.doa=ev.doa; M._heard=M._heard||{};
+  if (ev.cur!=null && (M.reg||{})[ev.cur]!==undefined) M._heard[ev.cur]=(M._heard[ev.cur]||0)+1;
+  M._unkN = ev.unk ? (M._unkN||0)+1 : Math.max(0,(M._unkN||0)-1);
+  renderLiveCheck();
+}
+function beginMeeting(){
+  const bad=seatProblems().filter(w=>w.bad), miss=M.names.filter((_,i)=>!((M._heard||{})[i]>=HEARD_N));
+  if (!bad.length && !miss.length) return cmd('begin');
+  confirmBox('화자 분리를 아직 다 확인하지 않았어요', (bad.length?'방향이 겹치는 자리가 있어요. ':'')+(miss.length?`아직 확인 안 된 사람: ${miss.join(', ')}. `:'')+'그래도 회의를 시작할까요?', ()=>cmd('begin'));
+}
+let regTimer=null;
+function reg(i){ M._regging=i; renderSetup(); cmd('reg', i);
+  clearTimeout(regTimer); regTimer=setTimeout(()=>{ if (M && M._regging===i){ M._regging=null; renderSetup(); toast('기기에서 답이 없어요. 다시 눌러 주세요'); } }, 10000); }   // 보드는 약 3초 — 답이 끊겨도 버튼이 묶이지 않게
+function loadCam(){ if (view!=='setup') return; const img=$('#camImg'); const u=`/api/camera?pin=${encodeURIComponent(PIN)}&t=${Date.now()}`; const pre=new Image(); pre.onload=()=>{img.src=u;}; pre.src=u; }
+$('#camBox').addEventListener('click', e=>{
+  if (camTarget===null) return toast('먼저 위에서 사람을 골라 주세요');
+  const r=$('#camBox').getBoundingClientRect(); const fx=(e.clientX-r.left)/r.width, fy=(e.clientY-r.top)/r.height;
+  const deg=(fx*180 + (fy>=0.5?180:0))%360;                      // 360 카메라: 위 띠 0~180°, 아래 띠 180~360°
+  M.seat_warn=null; cmd('camseat',{i:camTarget,deg});
+  let m=document.querySelector(`.mark[data-i="${camTarget}"]`); if(!m){ m=document.createElement('span'); m.className='mark'; m.dataset.i=camTarget; $('#camBox').appendChild(m); }
+  m.textContent=M.names[camTarget]; m.style.left=(fx*100)+'%'; m.style.top=(fy*100)+'%'; m.style.background=COLORS[camTarget%6];
+  toast(`${M.names[camTarget]} 얼굴을 표시했어요`);
+});
+
+// ---------- 회의 중 ----------
+function fmt(ms){ const s=Math.max(0,Math.floor(ms/1000)); return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; }
+function talkLen(sec){ sec=Math.round(sec||0); return sec<60 ? `${sec}초` : `${Math.floor(sec/60)}분`; }
+// 사람마다 막대(전체 중 비율) + 똑같이 나눈 몫 세로 선 + 말한 시간. 조용한 사람은 화면에만 알림 (D-129, 3명 이상)
+function shareRows(names, secs, cur, flag, quiet, notes){
+  const tot=(secs||[]).reduce((a,b)=>a+(b||0),0)||1, fair=100/Math.max(1,names.length);
+  return names.map((nm,i)=>{ const p=Math.round(100*((secs||[])[i]||0)/tot), f=(flag||[])[i];
+    const note = notes ? notes[i] : (f==='quiet' ? `${Math.floor(((quiet||[])[i]||0)/60)}분째 말이 없어요` : (f==='low' ? '똑같이 나눈 몫의 절반보다 적게 말했어요' : ''));
+    return `<div class="share-row ${cur===i?'talk':''}"><span class="nm">${esc(nm)}${cur===i?' 🎙':''}</span>`
+      + `<span class="b"><i style="width:${p}%;background:${COLORS[i%6]}"></i>${names.length>1?`<em style="left:${fair}%"></em>`:''}</span>`
+      + `<span class="v"><b>${p}%</b> <span class="muted">${talkLen((secs||[])[i])}</span></span>`
+      + (note?`<span class="note">${esc(note)}</span>`:'') + `</div>`; }).join('');
+}
+function tLabel(m){ m=+m; return m>=60 ? (m%60?`${Math.floor(m/60)}시간 ${m%60}분`:`${m/60}시간`) : `${m}분`; }
+const PACE_TXT = {'빠듯':'시간이 빠듯해서 평소보다 빨리','보통':'시간이 알맞아서 평소대로','여유':'시간이 넉넉해서 조금 더 기다렸다가'};
+function paceOf(per){ const r=(ST&&ST.pace_rule)||{tight_s:300, loose_s:600}; return per<r.tight_s?'빠듯':(per<r.loose_s?'보통':'여유'); }
+function candOf(base, p){ const r=(ST&&ST.pace_rule)||{k:{'빠듯':0.75,'보통':1,'여유':1.25}, min:10, max:30}; return p?Math.floor(Math.min(r.max, Math.max(r.min, base*r.k[p]))+0.5):base; }
+function renderTargetExplain(){
+  const base=(ST&&ST.freq&&ST.freq[S.freq])||{'적게':30,'보통':20,'자주':15}[S.freq]||20;
+  if (!S.target){ $('#targetExplain').textContent = `정하지 않으면 시간과 상관없이 안건 밖 얘기가 ${base}초쯤 이어질 때 개입해요.`; return; }
+  const n=Math.max(1, S.agendas.filter(a=>a.title.trim()).length), per=S.target*60/n, p=paceOf(per);
+  $('#targetExplain').textContent = `안건 ${n}개라 안건마다 약 ${talkLen(per)}이에요. ${PACE_TXT[p]} 안건 밖 얘기가 ${candOf(base,p)}초쯤 이어지면 개입해요. `
+    + `안건을 넘길 때마다 남은 시간으로 다시 맞추고, 목표 시간을 넘기면 끝날 때까지 빨리 개입해요 (10~30초 사이).`;
+}
+function renderMeeting(){
+  if (!M) return;
+  const n=M.agendas.length, c=Math.min(Math.max(M.cur||1,1),n);
+  $('#nowK').textContent = `지금 안건 ${c} / ${n}`;
+  $('#nowT').textContent = M.agendas[c-1] || '-';
+  $('#steps').innerHTML = M.agendas.map((a,i)=>`<span class="step ${i+1===c?'cur':(i+1<c?'done':'')}">${i+1}. ${esc(a)}</span>`).join('');
+  $('#shares').innerHTML = shareRows(M.names, M.share, M.curSpk, M.flag, M.quiet);
+  $('#muteBtn').textContent = M.muted ? '🔊 다시 말하기' : '🔈 잠시 조용히';
+  $('#muteBtn').className = 'btn small ' + (M.muted ? 'pri' : 'ghost');   // ghost가 pri 배경을 덮지 않게 둘 중 하나만
+  const run=M.run_s||0, lim=M.cand_s||20;
+  $('#driftCard').classList.toggle('hidden', run<3);
+  $('#paceK').classList.toggle('hidden', !M.pace);
+  if (M.pace){ const L=M.left_s??0;
+    $('#paceK').textContent = (L>0 ? `목표까지 ${talkLen(L)} · 안건 ${M.n_left}개 남음` : `목표 시간을 ${talkLen(-L)} 넘겼어요`)
+      + ` · ${M.pace} — 안건 밖 얘기 ${M.cand_s}초면 개입`; }
+  $('#driftS').textContent = `${Math.round(run)}초`;
+  $('#driftBar').style.width = Math.min(100, 100*run/lim)+'%';
+  sayVisible();
+  if (lastSay){
+    $('#sayQ').textContent = lastSay.text.replace(/\n/g,' · ');
+    $('#sayTag').textContent = lastSay.kind==='summary'?'중간 정리':(lastSay.kind==='test'?'시험':(lastSay.spoken?'목소리로':'화면·불빛으로'));
+    $('#sayWhen').textContent = (HOW[lastSay.how]?HOW[lastSay.how]+' · ':'') + timeAgo(lastSay.t);
+  }
+  $('#caps').innerHTML = caps.slice(-4).reverse().map(c=>`<div class="cap"><b style="color:${COLORS[(c.spk??0)%6]}">${esc(M.names[c.spk]||'?')}</b> ${esc(c.text)}</div>`).join('') || '<div class="muted">아직 없어요</div>';
+}
+// 12-07 사용자 "화면에 보조 말이 계속 떠 있는데 개입할 때만 떠야지": 말한 때부터 SAY_SHOW_MS 동안만 보인다(지난 말은 회의 끝 화면 "진행 보조가 한 말")
+const SAY_SHOW_MS = 15000;
+// seen = 이 화면이 말을 받은 시각(보드 시계와 섞지 않는다). 다시 연결해 받은 지난 말(seen 없음)은 안 띄운다
+function sayVisible(){ const on = !!(lastSay && lastSay.seen && Date.now()-lastSay.seen < SAY_SHOW_MS + (lastSay.kind==='summary'?5000:0)); const c=$('#sayCard'); if (c) c.classList.toggle('hidden', !on); return on; }
+function timeAgo(t){ const s=Math.round((Date.now()-t)/1000); return s<60?`${s}초 전`:`${Math.floor(s/60)}분 전`; }
+function nextAgenda(){ cmd('next'); toast('다음 안건으로 넘겨요'); }   // 12-08: 자동 전환이 안 됐을 때 넘기는 버튼 — 정리 없음
+// 12-08 회의 중 안건 추가: 맨 뒤에 붙는다(서버가 제목 겹침·개수를 확인하고, 안 되면 까닭을 알려 준다)
+function openAg(){ ['#agT','#agK','#agD'].forEach(k=>$(k).value=''); $('#agModal').classList.add('on'); setTimeout(()=>$('#agT').focus(),50); }
+function closeAg(){ $('#agModal').classList.remove('on'); }
+async function submitAg(){
+  const title=$('#agT').value.trim(); if (!title) return toast('안건 제목을 넣어 주세요');
+  if (M && M.agendas.includes(title)) return toast('같은 제목의 안건이 이미 있어요');
+  const kw=$('#agK').value.split(',').map(x=>x.trim()).filter(Boolean), desc=$('#agD').value.trim();
+  $('#agOk').disabled=true;
+  try{ await api('/api/cmd',{cmd:'add_agenda', arg:{title, kw, desc}}); closeAg(); }
+  catch(e){ if(e.message!=='PIN') toast(e.message); }
+  finally{ $('#agOk').disabled=false; }
+}
+$('#agModal').addEventListener('click', e=>{ if (e.target.id==='agModal') closeAg(); });
+$('#agT').addEventListener('keydown', e=>{ if (e.key==='Enter' && !e.isComposing) submitAg(); });
+function toggleMute(){ cmd('mute', !M.muted); }
+function askEnd(){ confirmBox(M&&M.state==='running'?'회의를 끝낼까요?':'준비를 취소할까요?', '끝내면 기록을 정리해서 보여 드려요.', ()=>cmd('end')); }
+async function cmd(c, arg){ try{ await api('/api/cmd',{cmd:c, arg}); }catch(e){ if(e.message!=='PIN') toast(e.message); } }
+
+// ---------- 결정 후보 카드 (D-131) ----------
+// ① 제목은 사람이 입력한 안건 이름 + 누가·언제, 받아쓰기는 '들린 말'로 ② 확정할 때 고치기 / 안건만 확정 ③ 숫자 표시 ④ (서버) 내용 없는 결론은 앞 제안에서
+function heardHtml(c){ const t=c.heard||''; let o='', p=0;
+  for (const [a,b] of (c.nums||[])){ if (a<p) continue; o+=esc(t.slice(p,a))+`<b class="num">${esc(t.slice(a,b))}</b>`; p=b; }
+  return o+esc(t.slice(p)); }
+function cardWho(c, names){ const nm=i=>(names&&names[i])||(i!=null&&i>=0?`참석자 ${i+1}`:'누군가');
+  return (c.by!=null && c.by!==c.spk) ? `${nm(c.spk)} 말 → ${nm(c.by)} 동의` : nm(c.spk); }
+function cardHtml(c, names, editable){
+  const t=fmt((c.el||0)*1000), title=esc(c.title||`안건 ${c.agenda}`);
+  const nums=(c.nums||[]).map(([a,b])=>(c.heard||'').slice(a,b));
+  const tags=(nums.length?'<span class="tag warn">숫자 확인</span> ':'')+(c.broken?'<span class="tag">받아쓰기 깨짐</span>':'');
+  const who=`<div class="who">${esc(cardWho(c,names))} · ${esc(c.kind_txt||'')}${c.seen>1?` · ${c.seen}번 나옴`:''}</div>`;
+  if (editable && editing===c.id){
+    return `<div class="dc ok" data-id="${c.id}"><div class="hd"><b class="grow">[${title}] 확정하기</b><span class="tag">${t}</span></div>${who}`
+      + `<div class="heard">들린 말: “${heardHtml(c)}”</div>`
+      + `<textarea id="decEdit" maxlength="120">${esc(c.text||(c.heard||'').replace(/^…|…$/g,''))}</textarea>`
+      + (nums.length?`<div class="muted">숫자 ${nums.map(esc).join(' · ')} — 맞는지 꼭 확인해 주세요</div>`:'<div class="muted">틀린 글자를 고친 뒤 저장해 주세요</div>')
+      + `<div class="btns"><button class="btn small pri" onclick="cardSave(${c.id})">저장</button><button class="btn small ghost" onclick="cardEdit(null)">취소</button></div></div>`;
+  }
+  if (c.state==='ok' || c.state==='agenda'){
+    const body = c.state==='ok' ? `<div class="final">${esc(c.text)}</div>` : `<div class="final" style="color:var(--sub)">정함 — 내용은 나중에 채워요</div>`;
+    return `<div class="dc ok" data-id="${c.id}"><div class="hd"><b class="grow">[${title}] 정함</b><span class="tag okt">확정</span><span class="tag">${t}</span></div>${who}${body}`
+      + `<div class="heard" style="font-size:13px">들린 말: “${heardHtml(c)}”</div>`
+      + (editable?`<div class="btns"><button class="btn small ghost" onclick="cardEdit(${c.id})">${c.state==='ok'?'고치기':'내용 쓰기'}</button><button class="btn small ghost" onclick="cardAct(${c.id},'undo')">후보로 되돌리기</button></div>`:'') + `</div>`;
+  }
+  return `<div class="dc" data-id="${c.id}"><div class="hd"><b class="grow">[${title}] 결정 후보</b><span class="tag">${t}</span></div>${who}`
+    + `<div class="heard">들린 말: “${heardHtml(c)}” ${tags}</div>`
+    + (editable?`<div class="btns"><button class="btn small pri" onclick="cardEdit(${c.id})">확정</button><button class="btn small ghost" onclick="cardAct(${c.id},'agenda')">안건만 확정</button><button class="btn small ghost" onclick="cardAct(${c.id},'drop')">지우기</button></div>`:'') + `</div>`;
+}
+function renderCards(force){
+  if (editing!==null && !force){ cardsDirty=true; return; }    // 고치는 중에는 다시 그리지 않는다(입력이 날아가지 않게)
+  const L=Object.values(CARDS).filter(c=>c.state!=='drop').sort((a,b)=>b.id-a.id);
+  const nOk=L.filter(c=>c.state!=='cand').length;
+  $('#decN').textContent = L.length ? `확정 ${nOk} · 후보 ${L.length-nOk}` : '';
+  $('#decList').innerHTML = L.map(c=>cardHtml(c, M&&M.names, true)).join('') || '<div class="muted">아직 없어요. "~로 하죠", "제가 할게요" 같은 말이 나오면 여기에 떠요.</div>';
+}
+function renderAnyCards(force){ if (view==='summary') renderSumCards(force); else renderCards(force); }
+function cardEdit(id){                                           // id = 고칠 카드, null = 취소
+  editing=id; cardsDirty=false; renderAnyCards(true);
+  const ta=$('#decEdit'); if (ta){ ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+}
+function cardSave(id){ const v=($('#decEdit')||{}).value||''; editing=null; cmd('card',{id, act:'ok', text:v}); toast(v.trim()?'확정했어요':'내용 없이 안건만 확정했어요'); }
+function cardAct(id, act){ editing=null; cmd('card',{id, act}); if (act==='drop') toast('후보를 지웠어요'); }
+function onCard(c){
+  CARDS[c.id]=c;
+  if (SUMJ && SUMJ.summary && SUMJ.summary.cards && SUMJ.id===((M&&M.id)||(ST&&ST.last&&ST.last.id))){ const L=SUMJ.summary.cards, k=L.findIndex(x=>x.id===c.id); if (k>=0) L[k]=c; else L.push(c); }
+  if (view==='summary') renderSumCards(); else if (view==='meeting') renderCards();
+}
+function renderSumCards(force){
+  if (editing!==null && !force){ cardsDirty=true; return; }
+  const s=(SUMJ&&SUMJ.summary)||{}, L=s.cards;
+  $('#sumDecCard').classList.toggle('hidden', !L); $('#sumCandCard').classList.toggle('hidden', !L);
+  if (!L) return;
+  if (editing!==null && !L.some(c=>c.id===editing)) editing=null;
+  const names=(s.share||[]).map(x=>x.name), cur=(M&&M.id)||(ST&&ST.last&&ST.last.id), ed=SUMJ.id===cur;
+  const ok=L.filter(c=>c.state==='ok'||c.state==='agenda'), cand=L.filter(c=>c.state==='cand'), drop=L.filter(c=>c.state==='drop').length;
+  $('#sumDec').innerHTML = ok.length ? ok.sort((a,b)=>a.agenda-b.agenda||a.id-b.id).map(c=>cardHtml(c,names,ed)).join('') : '<div class="muted">확정한 결정이 없어요</div>';
+  $('#sumCandCard').classList.toggle('hidden', !cand.length);
+  $('#sumCandN').textContent = `${cand.length}개${drop?` · 지운 것 ${drop}개`:''}`;
+  $('#sumCandX').textContent = ed ? '회의 중에 확정하지 못한 후보예요. 지금 확정하거나 지울 수 있어요.' : '이 회의에서 확정하지 않은 후보예요 (기록에는 결정으로 넣지 않았어요).';
+  $('#sumCand').innerHTML = cand.sort((a,b)=>a.id-b.id).map(c=>cardHtml(c,names,ed)).join('');
+}
+
+// ---------- 기록 ----------
+function renderSummary(j){
+  const s=j.summary||{}; const cfg=j.cfg||{};
+  $('#sumT').textContent = j.title || '회의 기록';
+  $('#sumD').textContent = `${j.start||''} · ${cfg.kind||''} · ${(cfg.participants||[]).length}명`;
+  $('#sumMin').textContent = s.minutes ?? '-'; $('#sumUtt').textContent = s.utterances ?? '-'; $('#sumSay').textContent = (s.interventions||[]).length;
+  $('#sumAg').innerHTML = (s.agendas||[]).map((a,i)=>`<div class="list-item" style="cursor:default"><span style="width:26px;height:26px;border-radius:50%;background:var(--pri-soft);color:var(--pri);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none">${i+1}</span><div class="grow"><b>${esc(a.title)}</b>${a.added_min!=null?' <span class="tag">회의 중 추가</span>':''}${a.decision?`<div class="muted">정한 것: ${esc(a.decision)}</div>`:''}</div><span class="tag">${a.minutes}분</span></div>`).join('') || '<div class="muted">없음</div>';
+  SUMJ = j; editing=null; renderSumCards(true); renderFiles(j);
+  $('#sumPaceCard').classList.toggle('hidden', !s.target_min);
+  if (s.target_min){ const d=Math.round((s.minutes||0)-s.target_min);
+    $('#sumPace').innerHTML = `<p style="margin:0 0 8px"><b>목표 ${tLabel(s.target_min)}</b> · 실제 ${s.minutes}분 — ${d>0?`${d}분 넘겼어요`:(d<0?`${-d}분 일찍 끝났어요`:'딱 맞췄어요')}</p>`
+      + (s.pace_log||[]).map(x=>`<div class="list-item" style="cursor:default"><span class="tag">${Math.round(x.min)}분</span><div class="grow">${x.why==='begin'?'시작':(x.why==='over'?'목표 시간 넘김':(x.why==='add'?'안건 추가':`안건 ${x.agenda}번으로 넘어감`))} · ${x.pace}<div class="muted">${x.why==='over'?'':`남은 ${Math.max(0,Math.round(x.left_min))}분 · 안건 ${x.n_left}개 → `}안건 밖 얘기 ${x.cand_s}초면 개입</div></div></div>`).join(''); }
+  const sh=s.share||[], many=sh.length>=3;
+  $('#sumShare').innerHTML = shareRows(sh.map(x=>x.name), sh.map(x=>x.sec), null, null, null,
+    sh.map(x=> !many||x.quiet_max_min==null||x.quiet_max_min<1 ? '' : `가장 길게 말이 없던 때 ${Math.round(x.quiet_max_min)}분`+(x.flag_min!=null?` · ${Math.round(x.flag_min)}분쯤 화면에 표시됨`:'')));
+  $('#sumSays').innerHTML = (s.interventions||[]).map(x=>`<div class="list-item" style="cursor:default"><span class="tag">${x.min}분</span><div class="grow">${esc(x.text.replace(/\n/g,' · '))}<div class="muted">${x.kind==='summary'?'중간 정리':'안건 밖 얘기'} · ${HOW[x.how]||''}${x.spoken?'':' · 소리 없이'}</div></div></div>`).join('') || '<div class="muted">이번 회의에서는 개입하지 않았어요</div>';
+  go('summary');
+}
+// ---------- 회의록 · 녹음 받기 (12-08) ----------
+let filesT = null;
+function renderFiles(j){
+  const f=j.files||{}, a=f.audio, b=$('#audioBtn');
+  b.classList.toggle('hidden', !a); b.disabled = a!=='ready';
+  b.textContent = a==='ready' ? `녹음 받기 (${f.audio_ext||'m4a'})` : '녹음 파일 만드는 중…';
+  $('#minBtn').disabled = f.minutes===false;
+  $('#audioX').textContent = !a ? '이 회의는 녹음하지 않았어요. 회의를 만들 때 "녹음 남기기"를 켜면 녹음 파일도 받을 수 있어요.'
+    : (a==='ready' ? `녹음 ${f.audio_min??'-'}분 · ${f.audio_mb??'-'}MB · 자리 등록 때부터 녹음돼 있어요.` : '보드에서 녹음 파일을 만들고 있어요. 다 되면 버튼이 켜져요.');
+  clearTimeout(filesT);
+  if (a && a!=='ready') filesT = setTimeout(async()=>{
+    if (view!=='summary' || !SUMJ || SUMJ.id!==j.id) return;
+    try{ const k=await api('/api/meeting?id='+encodeURIComponent(j.id)); if (SUMJ && SUMJ.id===j.id){ SUMJ.files=k.files; renderFiles(SUMJ); } }catch(e){}
+  }, 3000);
+}
+async function getFile(kind){
+  if (!SUMJ) return;
+  const id=SUMJ.id, b=$(kind==='minutes'?'#minBtn':'#audioBtn'); b.disabled=true;
+  try{
+    let r;
+    for (let k=0; k<4; k++){                         // PIN이 바뀌었으면 넣고 이어서 받는다 (api()와 같게)
+      r = await fetch('/api/file?id='+encodeURIComponent(id)+'&f='+kind, {headers:{'X-PIN':PIN}});
+      if (r.status!==403) break;
+      await new Promise((res,rej)=>{ pinWaiters.push({res,rej}); showPin(); });
+    }
+    if (r.status!==200){ const j=await r.json().catch(()=>({})); toast(j.error||'파일을 받지 못했어요'); return; }
+    const blob=await r.blob(), ext=r.headers.get('X-Ext')||(kind==='minutes'?'txt':'m4a');
+    const day=(SUMJ.start||'').replace(/[-:]/g,'').replace(' ','_');
+    const title=String(SUMJ.title||'회의').replace(/[\\/:*?"<>|\s]+/g,' ').trim().slice(0,40)||'회의';
+    const u=URL.createObjectURL(blob), a=document.createElement('a');
+    a.href=u; a.download=`${kind==='minutes'?'회의록':'녹음'}_${title}_${day}.${ext}`; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(u), 30000);
+    toast(kind==='minutes'?'회의록을 받았어요':'녹음 파일을 받았어요');
+  }catch(e){ if (!e || e.message!=='PIN') toast('기기와 연결이 안 돼요'); }
+  finally{ if (SUMJ && SUMJ.id===id) renderFiles(SUMJ); }
+}
+async function openMeeting(id){ try{ renderSummary(await api('/api/meeting?id='+encodeURIComponent(id))); }catch(e){ if(e.message!=='PIN') toast(e.message); } }
+
+// ---------- 서버와 연결 ----------
+function onEvent(ev){
+  if (ev.type==='snapshot'){ M=ev.meeting; if(M){ M.curSpk=null; if (M.last_say) lastSay=M.last_say; CARDS={}; (M.cards||[]).forEach(c=>CARDS[c.id]=c); } route(); if (view==='meeting') renderCards(); return; }
+  if (ev.type==='card'){ onCard(ev.card); if (ev.merge===false && view==='meeting'){ const e=document.querySelector(`.dc[data-id="${ev.card.id}"]`); if (e) e.animate([{background:'var(--amber-soft)'},{background:'transparent'}],{duration:1200}); } return; }
+  if (!M) return;
+  if (ev.type==='live'){ M.share=ev.share; M.curSpk=ev.cur; M.run_s=ev.run_s; M.cand_s=ev.cand_s; M.pace=ev.pace; M.left_s=ev.left_s; M.n_left=ev.n_left; M.el=ev.el; M.quiet=ev.quiet; M.flag=ev.flag; if (view==='meeting') renderMeeting(); else if (view==='setup') onLiveCheck(ev); }
+  else if (ev.type==='ready'){ M.ready=ev.ready; M.state=ev.state; route(); }
+  else if (ev.type==='reg'){ M.reg=M.reg||{}; M._heard=M._heard||{}; if (ev.ok){ M.reg[ev.i]=(typeof ev.deg==='number'?ev.deg:1); M._heard[ev.i]=0; M._unkN=0; M.seat_warn=null; } M._regging=null;
+    const nm=M.names[ev.i], close=ev.ok && ev.gap!=null && ev.gap<SEAT_TOL;      // 12-08: 다른 자리와 거의 같은 방향이면 바로 알린다
+    toast(!ev.ok?`${nm}: 말소리를 거의 못 들었어요. 다시 눌러 주세요`:(close?`${nm} 자리가 ${M.names[ev.near]} 자리와 거의 같은 방향이에요 (${ev.gap}°). ${nm} 혼자 말하면서 [다시]를 눌러 주세요`:`${nm} 등록했어요 — 이제 ${nm} 혼자 말해서 확인해 보세요`)); renderSetup(); }
+  else if (ev.type==='seat_fix'){ M.reg=M.reg||{}; M._heard=M._heard||{}; M.reg[ev.i]=ev.deg; M._heard[ev.i]=0; M._unkN=0; M.seat_warn=null;   // 12-08: 카메라 얼굴 위치로 고침
+    const nm=M.names[ev.i];
+    toast(ev.state==='running' ? `${nm} 자리 방향을 카메라 얼굴 위치에 맞춰 고쳤어요` : `${nm} 목소리 방향이 카메라 얼굴 위치와 안 맞아 얼굴 위치로 고쳤어요 (${Math.round(ev.from)}° → ${Math.round(ev.deg)}°). ${nm} 혼자 말해서 확인해 보세요`);
+    if (view==='setup') renderSetup(); }
+  else if (ev.type==='seat_warn'){ M.seat_warn={i:ev.i, why:ev.why}; if (view==='setup') renderSetup(); }
+  else if (ev.type==='agendas'){ M.agendas=ev.agendas; if (ev.added) toast(`'${ev.added}' 안건을 ${ev.agendas.length}번째로 더했어요`); if (view==='meeting') renderMeeting(); }
+  else if (ev.type==='agenda'){ M.cur=ev.cur; if (ev.by && ev.by!=='key') toast(`'${M.agendas[ev.cur-1]}'(으)로 넘어갔어요`); renderMeeting(); }
+  else if (ev.type==='say'){ lastSay=Object.assign({}, ev, {seen: Date.now()}); if (view==='meeting'){ renderMeeting(); const c=$('#sayCard'); c.animate([{transform:'scale(1.02)'},{transform:'scale(1)'}],{duration:400}); } if (ev.kind==='test') toast('시험 문장을 내보냈어요'); }
+  else if (ev.type==='utt'){ caps.push(ev); caps=caps.slice(-20); if (view==='meeting') renderMeeting(); }
+  else if (ev.type==='pace'){ const was=M.cand_s; Object.assign(M,{pace:ev.pace, cand_s:ev.cand_s, left_s:ev.left_s, n_left:ev.n_left});
+    if (ev.why==='add') toast(`안건을 더했어요 · 남은 안건이 늘어 안건 밖 얘기 ${ev.cand_s}초면 개입할게요`);   // 12-08: '더했어요' 알림을 덮으니 하나로
+    else if (ev.why!=='begin' && ev.cand_s!==was) toast(ev.cand_s<was?`시간이 빠듯해서 더 빨리 개입할게요 (${ev.cand_s}초)`:`시간이 넉넉해서 조금 더 기다릴게요 (${ev.cand_s}초)`);
+    if (view==='meeting') renderMeeting(); }
+  else if (ev.type==='mute'){ M.muted=ev.on; renderMeeting(); toast(ev.on?'잠시 조용히 할게요 (판단은 계속해요)':'다시 말할게요'); }
+  else if (ev.type==='error'){ toast('문제가 생겼어요: '+ev.msg.slice(0,60)); }
+  else if (ev.type==='state'){ M.state=ev.state; if (ev.state==='running'){ M.t_run=Date.now(); } if (ev.state==='done' && ev.summary){ setTimeout(()=>openMeeting(ev.id), 300); refresh(); return; } route(); }
+}
+function route(){
+  if (!M){ if (['setup','meeting','ending'].includes(view)) go('home'); return; }
+  if (M.state==='preparing'||M.state==='setup'){ if (view!=='setup') go('setup'); renderSetup(); }
+  else if (M.state==='running'){ if (view!=='meeting' && view!=='home') go('meeting'); if (view==='meeting'){ renderMeeting(); renderCards(); } }
+  else if (M.state==='ending'){ go('ending'); }
+}
+function connect(){
+  if (es) es.close();
+  es = new EventSource('/api/events?pin='+encodeURIComponent(PIN));
+  es.onmessage = m => { try{ onEvent(JSON.parse(m.data)); }catch(e){} };
+  es.onerror = () => {};
+}
+async function refresh(){
+  try{
+    ST = await api('/api/state');
+    const chip=$('#boardChip');
+    if (ST.meeting){ chip.className='chip ok'; chip.textContent='● 회의 중'; }
+    else if (ST.board_busy){ chip.className='chip warn'; chip.textContent='다른 작업 중'; }
+    else { chip.className='chip ok'; chip.textContent=ST.fake?'준비됨 (가짜 보드)':'준비됨'; }
+    $('#newBtn').disabled = !!ST.board_busy || !!ST.meeting;
+    $('#liveBanner').classList.toggle('hidden', !ST.meeting);
+    if (ST.meeting) $('#liveBannerT').textContent = ST.meeting.title;
+    $('#history').innerHTML = (ST.history||[]).map(h=>`<div class="list-item" onclick="openMeeting('${h.id}')"><div class="grow"><b>${esc(h.title||'회의')}</b><div class="muted">${esc(h.start||'')} · ${esc(h.kind||'')} · ${h.n}명${h.minutes!=null?' · '+h.minutes+'분':''}${h.state!=='done' && !(ST.meeting && ST.meeting.id===h.id)?' · <span style="color:var(--amber)">중단됨</span>':''}</div></div><span class="muted">›</span></div>`).join('') || '아직 없어요';
+    if (!M && ST.meeting){ M=ST.meeting; route(); }
+    if (view==='create') renderPresetSel();     // 폼 전체를 다시 그리면 입력 중인 칸의 커서가 날아간다
+  }catch(e){ if (e.message!=='PIN'){ const c=$('#boardChip'); c.className='chip bad'; c.textContent='연결 끊김'; } }
+}
+function tickClock(){ if (M && M.state==='running' && view==='meeting'){ const t0 = M.t_run || (Date.now()-(M.run_ms||0)); $('#elapsed').textContent = fmt(Date.now()-t0); if (sayVisible()) $('#sayWhen').textContent=(HOW[lastSay.how]?HOW[lastSay.how]+' · ':'')+timeAgo(lastSay.t); } }
+
+(async function init(){
+  try{ const saved=JSON.parse(localStorage.getItem('lastCfg')||'null'); if (saved){ delete saved.title; delete saved.agendas; S=Object.assign(S,saved,{consent:false}); } }catch(e){}   // 12-07: 예전에 저장된 제목·안건은 안 불러옴
+  await refresh();
+  go(ST && ST.meeting ? 'home' : 'home');
+  if (ST && ST.meeting){ M=ST.meeting; if (M.run_ms) M.t_run=Date.now()-M.run_ms; }
+  connect(); route();
+  setInterval(refresh, 8000); setInterval(tickClock, 1000);
+})();
+</script>
+</body>
+</html>
