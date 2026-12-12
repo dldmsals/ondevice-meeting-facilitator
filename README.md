@@ -64,5 +64,5 @@ flowchart LR
 - [x] ① 뼈대 — 폴더 구조 · README · `.gitignore`
 - [x] ② 서비스 코드 — `app/`
 - [x] ③ 이탈 판단 · 학습 코드 — `training/` · `data_pipeline/`
-- [ ] ④ 입력 쪽 연구 코드 — 받아쓰기 · 화자 분리 실험
+- [x] ④ 입력 쪽 연구 코드 — 받아쓰기 · 화자 분리 실험 (`experiments/stt` · `experiments/diarization`) · 녹화 · 보기 도구 (`tools/`)
 - [ ] ⑤ 문서 · 실험 기록 — `docs/` · `experiments/`
