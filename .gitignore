@@ -102,3 +102,8 @@ tts_cache/
 !requirements*.txt
 !**/package.json
 !**/*.example.json
+# Qwen 판단 시스템 프롬프트 (보드 서비스가 읽음, 회의 글 없음)
+!app/detection/qwen_system_v01.txt
+
+# 보드 주소 (맥마다 다름)
+.board_host
