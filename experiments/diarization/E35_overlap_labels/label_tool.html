@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>E35 말겹침 라벨</title>
+<style>
+  :root { --bg:#fafaf8; --fg:#1d1d1b; --mut:#6b6b66; --line:#d9d8d2; --card:#fff; --acc:#2f5fd0; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.5 -apple-system, "Apple SD Gothic Neo", sans-serif; background:var(--bg); color:var(--fg); }
+  header { display:flex; gap:12px; align-items:center; flex-wrap:wrap; padding:10px 16px; border-bottom:1px solid var(--line); background:var(--card); position:sticky; top:0; z-index:5; }
+  header h1 { font-size:15px; margin:0 8px 0 0; }
+  .tabs button { border:1px solid var(--line); background:#fff; padding:4px 10px; border-radius:6px; cursor:pointer; }
+  .tabs button.on { background:var(--fg); color:#fff; border-color:var(--fg); }
+  input[type=text] { border:1px solid var(--line); border-radius:6px; padding:4px 8px; font:inherit; }
+  button { font:inherit; }
+  .btn { border:1px solid var(--line); background:#fff; padding:4px 10px; border-radius:6px; cursor:pointer; }
+  .btn:hover { border-color:var(--fg); }
+  main { display:grid; grid-template-columns: minmax(0,1fr) 360px; gap:16px; padding:14px 16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-bottom:12px; }
+  canvas { width:100%; display:block; cursor:pointer; }
+  #zoom { height:150px; } #over { height:36px; margin-top:6px; }
+  audio { width:100%; margin-top:8px; }
+  .evhead { display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap; }
+  .evhead b { font-size:16px; }
+  .txt { margin:8px 0; padding:8px 10px; background:#f4f4f1; border-radius:6px; }
+  .txt .who { color:var(--mut); font-size:12px; }
+  .grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; margin:8px 0; }
+  .grid3 { grid-template-columns:repeat(3, 1fr); } .grid2 { grid-template-columns:repeat(2, 1fr); }
+  .opt { border:1px solid var(--line); background:#fff; border-radius:8px; padding:6px 6px; cursor:pointer; text-align:left; font-size:13px; line-height:1.3; min-height:44px; }
+  .opt .k { display:inline-block; min-width:18px; font-weight:700; color:var(--mut); }
+  .opt.on { outline:2px solid var(--acc); background:#eef3ff; }
+  .opt:disabled { opacity:.35; cursor:default; }
+  .sec { font-size:12px; color:var(--mut); margin-top:10px; }
+  .row { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+  .tag { font-size:12px; padding:1px 6px; border-radius:4px; background:#eee; }
+  .tag.warn { background:#fde8c8; }
+  .done { color:#1a7f37; } .todo { color:#b35900; }
+  table.rule { border-collapse:collapse; font-size:12.5px; width:100%; }
+  table.rule td { border-top:1px solid var(--line); padding:5px 4px; vertical-align:top; }
+  table.rule td:first-child { font-weight:700; white-space:nowrap; color:var(--mut); }
+  .keys { font-size:12px; color:var(--mut); }
+  .keys kbd { border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; padding:0 4px; background:#fff; font-size:11px; }
+  #memo { width:100%; }
+  .mutetxt { color:var(--mut); font-size:12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>E35 말겹침 라벨</h1>
+  <label>라벨 다는 사람 <input id="who" type="text" placeholder="예: 이름" size="8"></label>
+  <span class="tabs" id="tabs"></span>
+  <span id="prog" class="mutetxt"></span>
+  <span style="flex:1"></span>
+  <button class="btn" id="exp">내보내기 (JSON)</button>
+  <label class="btn">불러오기<input id="imp" type="file" accept=".json" hidden></label>
+</header>
+<main>
+  <section>
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <span id="rtitle"></span>
+        <span class="keys"><kbd>Space</kbd> 재생/멈춤 · <kbd>R</kbd> 구간 다시 · <kbd>←</kbd><kbd>→</kbd> 이전/다음 · <kbd>N</kbd> 놓친 곳 추가</span>
+      </div>
+      <canvas id="zoom"></canvas>
+      <canvas id="over"></canvas>
+      <audio id="au" controls preload="auto"></audio>
+    </div>
+    <div class="card" id="evcard">
+      <div class="evhead"><b id="evtitle"></b><span id="evmeta" class="mutetxt"></span></div>
+      <div class="row" style="margin-top:6px">
+        <button class="btn" id="bprev">← 이전</button>
+        <button class="btn" id="bplay">▶ 구간 듣기 (R)</button>
+        <button class="btn" id="bnext">다음 →</button>
+        <button class="btn" id="bnextTodo">안 단 다음 곳 ⇥</button>
+        <span style="flex:1"></span>
+        <button class="btn" id="bdel" hidden>이 추가 지우기</button>
+      </div>
+      <div class="txt"><div class="who" id="awho"></div><div id="atext"></div></div>
+      <div class="txt"><div class="who" id="bwho"></div><div id="btext"></div></div>
+      <div class="sec">무슨 일이었나 (1~8)</div>
+      <div class="grid" id="labs"></div>
+      <div class="sec">소리가 실제로 겹쳤나</div>
+      <div class="grid grid3" id="ovs"></div>
+      <div class="sec">끼어들기 성격 (4·5·6일 때)</div>
+      <div class="grid grid2" id="nats"></div>
+      <div class="sec">메모 (선택)</div>
+      <input id="memo" type="text" placeholder="예: 진행 보조 목소리 위로 말함, 화자 둘 다 틀림…">
+    </div>
+  </section>
+  <aside>
+    <div class="card">
+      <b>판단 기준</b>
+      <table class="rule" id="rules"></table>
+      <p class="mutetxt" style="margin:8px 0 0">A = 바뀌기 전 사람, B = 바뀐 뒤 사람(시스템 판단). 시스템 판단이 틀렸으면 7. 사람 이름이 틀려도 실제로 화자가 바뀌었으면 1~6으로 달고 메모에 적기.<br>
+      시스템이 못 본 바뀜(맞장구 등)을 들으면 그 자리에서 <b>N</b> — 지금 재생 위치에 후보를 더한다.</p>
+    </div>
+    <div class="card">
+      <b>막대 보는 법</b>
+      <p class="mutetxt" style="margin:6px 0 0">위 그림: 지금 위치 앞뒤 20초. 줄마다 시스템이 "이 사람이 말한다"고 본 시간, 회색 줄은 진행 보조 목소리. 세로 선 = 후보(굵은 파란 선 = 지금 후보, 점선 = 사람이 더한 곳), 빨간 선 = 재생 위치. 아래 띠: 녹음 전체, 단 곳은 색으로.<br>
+      라벨은 이 브라우저에 자동 저장된다. 끝나면 <b>내보내기</b>로 JSON을 받아 <code>~/겹침라벨_1205/라벨/</code>에 둔다.</p>
+    </div>
+  </aside>
+</main>
+<script src="data.js"></script>
+<script>
+(() => {
+  const D = window.E35;
+  if (!D) { document.body.textContent = 'data.js를 못 읽었다 — make_label_set.py를 먼저 돌린다.'; return; }
+  const LABELS = [
+    [1, '정상 넘김', 'A가 말을 끝낸 뒤(문장·질문이 끝났거나 넘기는 억양) B가 시작. A가 끝내는 중에 살짝 겹친 것도 여기'],
+    [2, '맞장구·짧은 반응', 'B가 "네·아·음·맞아요"처럼 짧게 반응하고 A가 계속 말한다(발언권을 안 가져감)'],
+    [3, '같이 웃음·동시에 시작', '웃음, 또는 둘이 거의 동시에 말을 꺼내 한쪽이 양보'],
+    [4, '끼어들기 — 겹쳐서 가져감', 'A가 아직 말하는 중(문장 미완)에 B가 겹쳐 시작하고, A가 멈추고 B가 이어 간다'],
+    [5, '끼어들기 — 쉰 틈에 가져감', 'A가 말 중간에 잠깐 쉰 틈("그래서…", "근데 그게…")에 B가 들어와 이어 가고, A는 말을 끝내지 못한다'],
+    [6, '끼어들기 시도 — 못 가져감', 'B가 겹쳐 말하려 했지만 A가 계속하고 B가 멈춘다'],
+    [7, '화자 판단 틀림', '실제로는 화자가 안 바뀜(같은 사람이 계속), 또는 말소리가 아님(기침·소음·진행 보조 목소리)'],
+    [8, '모르겠음', ''],
+  ];
+  const OVS = [['q', '겹침 들림'], ['w', '안 들림'], ['e', '모르겠음']];
+  const NATS = [['a', '가로채기 (반대·주제 바꾸기·말 자르기)'], ['s', '돕기 (말 이어 주기·맞다고 받기·확인 질문)']];
+  const LCOL = { 1: '#9a9a94', 2: '#2e9d57', 3: '#d4a514', 4: '#d33b2c', 5: '#ef7d1a', 6: '#8a4fc7', 7: '#222', 8: '#c8c8c8' };
+  const SCOL = ['#2f5fd0', '#d0602f', '#2e9d57', '#8a4fc7'];
+  const $ = id => document.getElementById(id);
+  const au = $('au');
+  let R = 0, cur = 0, stopAt = null;
+  const store = {};                                    // name → {labels:{id:{...}}, added:[...]}
+
+  function who() { return ($('who').value || '').trim(); }
+  function key(nm) { return 'e35:' + (who() || '_') + ':' + nm; }
+  function loadStore() {
+    for (const r of D.recordings) {
+      try { store[r.name] = JSON.parse(localStorage.getItem(key(r.name)) || 'null') || { labels: {}, added: [] }; }
+      catch (e) { store[r.name] = { labels: {}, added: [] }; }
+    }
+  }
+  function save() { const r = rec(); localStorage.setItem(key(r.name), JSON.stringify(store[r.name])); }
+  function rec() { return D.recordings[R]; }
+  function evs() {
+    const r = rec(), st = store[r.name];
+    const add = st.added.map(x => ({ ...x, kind: '사람', a: null, b: null, a_text: '', b_text: '', human: true,
+      win: [Math.max(0, x.t - 5), Math.min(r.dur, x.t + 3)] }));
+    return r.events.concat(add).sort((p, q) => p.t - q.t);
+  }
+  function lab(id) { return store[rec().name].labels[id] || {}; }
+  function isDone(l) { return l && l.label && l.ov && (![4, 5, 6].includes(l.label) || l.nat); }
+  function fmt(s) { const m = Math.floor(s / 60); return m + ':' + (s - m * 60).toFixed(1).padStart(4, '0'); }
+  function nm(i) { const r = rec(); return i == null ? '?' : (r.names[i] || ('참석자 ' + (i + 1))); }
+
+  // ---- 화면 만들기
+  $('rules').append(...LABELS.map(([k, t, d]) => { const tr = document.createElement('tr');
+    const a = document.createElement('td'); a.textContent = k; const b = document.createElement('td');
+    const s = document.createElement('b'); s.textContent = t; b.append(s); if (d) b.append(document.createElement('br'), d); tr.append(a, b); return tr; }));
+  function mkOpts(box, arr, onpick) {
+    box.innerHTML = '';
+    arr.forEach(([k, t]) => { const b = document.createElement('button'); b.className = 'opt'; b.dataset.k = k;
+      const s = document.createElement('span'); s.className = 'k'; s.textContent = String(k).toUpperCase(); b.append(s, ' ' + t);
+      b.onclick = () => onpick(k); box.append(b); });
+  }
+  mkOpts($('labs'), LABELS.map(x => [x[0], x[1]]), k => setField('label', k));
+  mkOpts($('ovs'), OVS, k => setField('ov', k));
+  mkOpts($('nats'), NATS, k => setField('nat', k));
+
+  function tabs() {
+    const t = $('tabs'); t.innerHTML = '';
+    D.recordings.forEach((r, i) => { const b = document.createElement('button'); b.textContent = r.name; if (i === R) b.className = 'on';
+      b.onclick = () => openRec(i); t.append(b); });
+  }
+  let blobUrl = null;
+  function setAudio(src, t) {                         // http로 열면 범위 요청을 못 받는 서버가 많아 앞뒤로 못 옮긴다 → 통째로 받아 blob으로
+    if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = null; }
+    if (!location.protocol.startsWith('http')) { au.src = src; au.currentTime = t; return; }   // 파일로 열면 그대로
+    au.removeAttribute('src'); au.load(); const want = R;
+    $('rtitle').textContent = rec().title + ' · 소리 불러오는 중…';
+    fetch(src).then(r => r.blob()).then(b => { if (want !== R) return; blobUrl = URL.createObjectURL(b); au.src = blobUrl;
+      au.currentTime = t; $('rtitle').textContent = rec().title + ' · ' + fmt(rec().dur); });
+  }
+  function openRec(i) {
+    R = i; cur = 0; stopAt = null; tabs();
+    $('rtitle').textContent = rec().title + ' · ' + fmt(rec().dur);
+    const E = evs(); const j = E.findIndex(e => !isDone(lab(e.id))); cur = j < 0 ? 0 : j;
+    render(); setAudio(rec().wav, E.length ? E[cur].win[0] : 0);
+  }
+  function setField(f, v) {
+    if (!who()) { alert('먼저 위에 라벨 다는 사람 이름을 적는다.'); $('who').focus(); return; }
+    const E = evs(); if (!E.length) return; const e = E[cur]; const st = store[rec().name];
+    const l = st.labels[e.id] || (st.labels[e.id] = {});
+    if (f === 'nat' && ![4, 5, 6].includes(l.label)) return;
+    l[f] = v; if (f === 'label' && ![4, 5, 6].includes(v)) delete l.nat;
+    l.at = new Date().toISOString(); save(); render();
+  }
+  function render() {
+    const E = evs(), r = rec();
+    const nd = E.filter(e => isDone(lab(e.id))).length;
+    $('prog').innerHTML = ''; const sp = document.createElement('span'); sp.className = nd === E.length ? 'done' : 'todo';
+    sp.textContent = `${r.name}: ${nd} / ${E.length} 다 닮`; $('prog').append(sp);
+    const all = D.recordings.map(x => { const s = store[x.name]; return Object.values(s.labels).filter(isDone).length + '/' + (x.events.length + s.added.length); });
+    $('prog').append(' · 전체 ' + D.recordings.map((x, i) => x.name + ' ' + all[i]).join(' · '));
+    if (!E.length) { $('evtitle').textContent = '후보 없음'; return; }
+    cur = Math.max(0, Math.min(cur, E.length - 1)); const e = E[cur], l = lab(e.id);
+    const kindTxt = e.human ? '사람이 더한 곳' : (e.kind === '짧게' ? `짧게 끼어듦: ${nm(e.a)} → ${nm(e.b)} → ${nm(e.a)}` : `넘김: ${nm(e.a)} → ${nm(e.b)}`);
+    $('evtitle').textContent = `#${cur + 1} / ${E.length} · ${kindTxt}`;
+    $('evmeta').innerHTML = ''; $('evmeta').append(fmt(e.t) + (e.kind === '짧게' ? ` (B ${(e.end - e.t).toFixed(1)}초)` : ''));
+    if (e.tts) { const t = document.createElement('span'); t.className = 'tag warn'; t.textContent = '진행 보조 목소리 근처'; $('evmeta').append(' ', t); }
+    if (isDone(l)) { const t = document.createElement('span'); t.className = 'tag'; t.textContent = '다 닮'; $('evmeta').append(' ', t); }
+    $('awho').textContent = e.human ? '' : `앞 — ${nm(e.a)} (받아쓰기)`; $('atext').textContent = e.human ? '이 자리에서 무슨 일이 있었나 들어 보고 단다.' : (e.a_text || '(받아쓰기 없음)');
+    $('bwho').textContent = e.human ? '' : `뒤 — ${nm(e.b)} (받아쓰기)`; $('btext').textContent = e.human ? '' : (e.b_text || '(받아쓰기 없음)');
+    $('bdel').hidden = !e.human;
+    document.querySelectorAll('#labs .opt').forEach(b => b.classList.toggle('on', +b.dataset.k === l.label));
+    document.querySelectorAll('#ovs .opt').forEach(b => b.classList.toggle('on', b.dataset.k === l.ov));
+    const natOn = [4, 5, 6].includes(l.label);
+    document.querySelectorAll('#nats .opt').forEach(b => { b.disabled = !natOn; b.classList.toggle('on', b.dataset.k === l.nat); });
+    if (document.activeElement !== $('memo')) $('memo').value = l.memo || '';
+  }
+  function go(i, play) { const E = evs(); if (!E.length) return; cur = Math.max(0, Math.min(i, E.length - 1)); render(); if (play) playWin(); }
+  function playWin() { const e = evs()[cur]; if (!e) return; au.currentTime = e.win[0]; stopAt = e.win[1]; au.play(); }
+  function addHere() {
+    if (!who()) { alert('먼저 위에 라벨 다는 사람 이름을 적는다.'); return; }
+    const st = store[rec().name]; const t = Math.round(au.currentTime * 100) / 100;
+    const id = rec().name + '-h' + String(st.added.length + 1).padStart(2, '0') + '-' + Math.round(t * 10);
+    st.added.push({ id, t }); save(); const E = evs(); go(E.findIndex(e => e.id === id), false);
+  }
+  function delHere() {
+    const e = evs()[cur]; if (!e || !e.human) return; const st = store[rec().name];
+    st.added = st.added.filter(x => x.id !== e.id); delete st.labels[e.id]; save(); go(cur - 1, false);
+  }
+
+  // ---- 그림
+  function sizeCanvas(c) { const r = c.getBoundingClientRect(), k = devicePixelRatio || 1;
+    if (c.width !== Math.round(r.width * k)) { c.width = Math.round(r.width * k); c.height = Math.round(r.height * k); } return k; }
+  function draw() {
+    const r = rec(); if (!r) return; const E = evs(); const now = au.currentTime || 0;
+    // 위: 앞뒤 20초
+    const c = $('zoom'), k = sizeCanvas(c), g = c.getContext('2d'), W = c.width, H = c.height;
+    const t0 = now - 10, t1 = now + 10, X = t => (t - t0) / (t1 - t0) * W;
+    const n = r.names.length, rowH = (H - 22 * k) / (n + 1);
+    g.clearRect(0, 0, W, H); g.font = `${11 * k}px sans-serif`;
+    const e = E[cur]; if (e) { g.fillStyle = 'rgba(47,95,208,.08)'; g.fillRect(X(e.win[0]), 0, X(e.win[1]) - X(e.win[0]), H - 22 * k); }
+    for (let i = 0; i < n; i++) { g.fillStyle = '#f1f1ee'; g.fillRect(0, i * rowH + 2, W, rowH - 4); }
+    g.fillStyle = '#f1f1ee'; g.fillRect(0, n * rowH + 2, W, rowH - 4);
+    for (const [s, a, b] of r.runs) { if (b < t0 || a > t1) continue; g.fillStyle = SCOL[s % SCOL.length]; g.fillRect(X(a), s * rowH + 4, Math.max(1, X(b) - X(a)), rowH - 8); }
+    for (const [a, b] of r.tts) { if (b < t0 || a > t1) continue; g.fillStyle = '#8d8d86'; g.fillRect(X(a), n * rowH + 4, X(b) - X(a), rowH - 8); }
+    for (let i = 0; i < n; i++) { g.fillStyle = '#1d1d1b'; g.fillText(r.names[i], 4 * k, i * rowH + rowH / 2 + 4 * k); }
+    g.fillStyle = '#55554f'; g.fillText('진행 보조 목소리', 4 * k, n * rowH + rowH / 2 + 4 * k);
+    E.forEach((x, i) => { if (x.t < t0 || x.t > t1) return; const l = lab(x.id);
+      g.strokeStyle = i === cur ? '#2f5fd0' : (l.label ? LCOL[l.label] : '#9a9a94'); g.lineWidth = (i === cur ? 3 : 1.5) * k;
+      g.setLineDash(x.human ? [4 * k, 3 * k] : []); g.beginPath(); g.moveTo(X(x.t), 0); g.lineTo(X(x.t), H - 22 * k); g.stroke(); });
+    g.setLineDash([]);
+    g.fillStyle = '#6b6b66';
+    for (let s = Math.ceil(t0); s <= t1; s++) { if (s < 0) continue; const x = X(s); g.fillRect(x, H - 22 * k, 1, (s % 5 ? 3 : 7) * k); if (s % 5 === 0) g.fillText(fmt(s), x + 2 * k, H - 6 * k); }
+    g.strokeStyle = '#d33b2c'; g.lineWidth = 2 * k; g.beginPath(); g.moveTo(X(now), 0); g.lineTo(X(now), H); g.stroke();
+    // 아래: 전체
+    const o = $('over'), k2 = sizeCanvas(o), h = o.getContext('2d'), W2 = o.width, H2 = o.height, X2 = t => t / r.dur * W2;
+    h.clearRect(0, 0, W2, H2); h.fillStyle = '#ecebe6'; h.fillRect(0, 0, W2, H2);
+    E.forEach((x, i) => { const l = lab(x.id); h.fillStyle = isDone(l) ? LCOL[l.label] : (l.label ? '#f0b37a' : '#b9b8b1');
+      h.fillRect(X2(x.t) - k2, i === cur ? 0 : H2 * 0.3, 2 * k2, i === cur ? H2 : H2 * 0.7); });
+    h.strokeStyle = '#2f5fd0'; h.lineWidth = 2 * k2; if (e) { h.strokeRect(X2(e.t) - 3 * k2, 1, 6 * k2, H2 - 2); }
+    h.fillStyle = '#d33b2c'; h.fillRect(X2(now) - k2, 0, 2 * k2, H2);
+  }
+  function loop() { if (stopAt != null && au.currentTime >= stopAt) { au.pause(); stopAt = null; } draw(); requestAnimationFrame(loop); }
+  $('zoom').addEventListener('click', ev => { const c = $('zoom'), r = c.getBoundingClientRect(); const now = au.currentTime || 0;
+    au.currentTime = Math.max(0, now - 10 + (ev.clientX - r.left) / r.width * 20); stopAt = null; });
+  $('over').addEventListener('click', ev => { const c = $('over'), r = c.getBoundingClientRect(); const t = (ev.clientX - r.left) / r.width * rec().dur;
+    const E = evs(); let bi = 0, bd = 1e9; E.forEach((x, i) => { const d = Math.abs(x.t - t); if (d < bd) { bd = d; bi = i; } });
+    if (bd < rec().dur / 100) go(bi, true); else { au.currentTime = t; stopAt = null; } });
+
+  // ---- 버튼·키
+  $('bprev').onclick = () => go(cur - 1, true); $('bnext').onclick = () => go(cur + 1, true); $('bplay').onclick = playWin;
+  $('bnextTodo').onclick = () => { const E = evs(); for (let i = 1; i <= E.length; i++) { const j = (cur + i) % E.length; if (!isDone(lab(E[j].id))) { go(j, true); return; } } };
+  $('bdel').onclick = delHere;
+  $('memo').addEventListener('input', () => { const E = evs(); const e = E[cur]; if (!e || !who()) return; const st = store[rec().name];
+    const l = st.labels[e.id] || (st.labels[e.id] = {}); l.memo = $('memo').value; save(); });
+  $('who').addEventListener('change', () => { localStorage.setItem('e35:who', who()); loadStore(); render(); });
+  document.addEventListener('keydown', ev => {
+    if (ev.target.tagName === 'INPUT' || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    const k = ev.key.toLowerCase();
+    if (k >= '1' && k <= '8') setField('label', +k);
+    else if (['q', 'w', 'e'].includes(k)) setField('ov', k);
+    else if (['a', 's'].includes(k)) setField('nat', k);
+    else if (k === ' ') { ev.preventDefault(); stopAt = null; au.paused ? au.play() : au.pause(); }
+    else if (k === 'r') playWin();
+    else if (k === 'arrowright' || k === 'j') { ev.preventDefault(); go(cur + 1, true); }
+    else if (k === 'arrowleft' || k === 'k') { ev.preventDefault(); go(cur - 1, true); }
+    else if (k === 'n') addHere();
+    else return;
+  });
+  $('exp').onclick = () => {
+    if (!who()) { alert('라벨 다는 사람 이름을 먼저 적는다.'); return; }
+    const out = { tool: D.version, labeler: who(), exported_at: new Date().toISOString(), recordings: {} };
+    for (const r of D.recordings) out.recordings[r.name] = { n_system: r.events.length, ...store[r.name] };
+    const a = document.createElement('a'); const d = new Date();
+    const stamp = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') + '-' + String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' }));
+    a.download = `E35_라벨_${who()}_${stamp}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+  $('imp').onchange = async ev => {
+    const f = ev.target.files[0]; if (!f) return;
+    try { const o = JSON.parse(await f.text()); if (!o.recordings) throw 0;
+      if (o.labeler) { $('who').value = o.labeler; localStorage.setItem('e35:who', o.labeler); }
+      for (const r of D.recordings) if (o.recordings[r.name]) { store[r.name] = { labels: o.recordings[r.name].labels || {}, added: o.recordings[r.name].added || [] };
+        localStorage.setItem(key(r.name), JSON.stringify(store[r.name])); }
+      render(); alert('불러왔다: ' + (o.labeler || '')); } catch (e) { alert('E35 라벨 JSON이 아니다.'); }
+    ev.target.value = '';
+  };
+
+  $('who').value = localStorage.getItem('e35:who') || '';
+  loadStore(); openRec(0); requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

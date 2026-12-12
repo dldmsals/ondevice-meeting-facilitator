@@ -21,6 +21,8 @@ RUBIK Pi 3 위에서 도는 회의 진행 보조. 휴대폰 브라우저로 접�
 | `input/board_live.py` | 마이크 · 카메라 → 화자 분리 → 받아쓰기 → 진행 보조(`facilitator.py`)로 넘김 |
 | `input/doa_logger.py` | ReSpeaker 마이크의 소리 방향(DOA) 읽기 |
 | `input/mic_led.py` | 마이크 LED (주황 = 딴 얘기 이어짐) |
+| `input/cam_live.py` | 카메라 입 움직임 — `board_live.py`가 따로 프로세스로 띄움 (얼굴 검출 · 입 랜드마크 모두 NPU) |
+| `input/cam_mouth.py` · `yunet_npu.py` | 360° 화면 펴기 · 입 움직임 계산 / YuNet 얼굴 검출 NPU (`cam_live.py`가 부름) |
 | `detection/cls_board.py` | 분류기 CPU 판 (ONNX) |
 | `detection/cls_npu.py` | 분류기 NPU 판 (TFLite int8 + QNN) |
 | `detection/qwen_board_run.py` | Qwen 판단 요청 · 응답 해석 (llama-server, GPU) |
@@ -47,7 +49,8 @@ RUBIK Pi 3 위에서 도는 회의 진행 보조. 휴대폰 브라우저로 접�
 | `records/*.py` · `detection/agenda_cue.py` | `~/eunmin_작업/파이프라인/` |
 | `detection/qwen_board_run.py` · `qwen_system_v01.txt` · `intervention/smart_turn.py` · `speak_gate.py` · `say_template.py` | `~/eunmin_작업/파이프라인/` (배포 스크립트가 올리지 않음 — 처음에 손으로 둔 것) |
 | `detection/cls_board.py` · `cls_npu.py` | `~/eunmin_작업/분류기/` (배포 스크립트가 올리지 않음) |
-| `input/doa_logger.py` | `~/eunmin_작업/` 또는 `~/eunmin_작업/데모/` — `board_live.py`가 두 곳 다 찾는다 (배포 스크립트가 올리지 않음) |
+| `input/doa_logger.py` | `~/eunmin_작업/` (배포 스크립트가 올리지 않음) |
+| `input/cam_live.py` · `cam_mouth.py` · `yunet_npu.py` | `~/eunmin_작업/E13/` — cv2가 든 그 폴더의 `.venv`로 돈다 (배포 스크립트가 올리지 않음) |
 
 ## 보드에만 있는 것 (저장소에 없음)
 
@@ -57,6 +60,7 @@ RUBIK Pi 3 위에서 도는 회의 진행 보조. 휴대폰 브라우저로 접�
 | llama.cpp (`llama-server`, GPU 빌드) | `qwen_board_run.py`의 `LLAMA` |
 | 분류기 (TFLite int8 · ONNX · 토크나이저) | `~/eunmin_작업/분류기/` |
 | SenseVoice-small int8 (받아쓰기) | `~/stt_eval/models/sherpa-onnx-sense-voice-…-2024-07-17/` |
+| 카메라 모델 — YuNet int8 TFLite · 입 랜드마크(MediaPipe w8a8) | `~/eunmin_작업/E13/yunet_288x2080_full_integer_quant.tflite` · `~/rubik-model-collision/models/vision/w8a8/mediapipe_face-tflite-w8a8/` |
 | Smart Turn v3.2 | `~/eunmin_작업/모델/smart-turn/smart-turn-v3.2-cpu.onnx` |
 | VITS 한국어 TTS (Typecast가 안 될 때) | `~/rubik-model-collision/models/tts/vits-mimic3-ko_KO-kss_low/` |
 | NPU 실행 코드 `tflite_qnn` | `~/rubik-model-collision/src/` |
