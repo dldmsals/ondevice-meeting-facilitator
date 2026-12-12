@@ -5,4 +5,4 @@
 | `replay/` | 녹음 재생 시험 · 시나리오 재생 · 데모 영상 만들기 · 보기 화면 |
 | `survey/` | 개입 시점 설문 페이지 · 응답 분석 그래프 |
 | `analysis/` | 대화 흐름 그래프 · 관계 그래프 |
-| `agent_mailbox/` | 은민 · 지원 Claude Code끼리 질문 · 답을 주고받는 메시지함 |
+| `agent_mailbox/` | 팀원들의 Claude Code끼리 질문 · 답을 주고받는 메시지함 |

@@ -32,7 +32,8 @@ flowchart LR
 | [`experiments/`](experiments/) | 실험 E09~E49 — 실험마다 계획 · 미리 정한 판단 규칙 · 결과 숫자 · 전용 스크립트 | 근거 |
 | [`tools/`](tools/) | 재생 시험 · 설문 · 분석 그래프 · 메시지함 같은 보조 도구 | — |
 | [`docs/`](docs/) | 설계 문서 · 결정 기록 · 진행기록 · 발표 자료 | — |
-| [`contrib/jiwon/`](contrib/jiwon/) | 지원 몫 (받아쓰기 평가 · STT 실시간 등) | — |
+
+누가 만든 코드든 사람별로 나누지 않고 하는 일에 맞는 폴더에 둔다.
 
 ## 저장소에 넣지 않는 것
 
@@ -60,9 +61,8 @@ flowchart LR
 
 이 저장소는 단계별 PR로 채운다.
 
-- [ ] ① 뼈대 — 폴더 구조 · README · `.gitignore`
+- [x] ① 뼈대 — 폴더 구조 · README · `.gitignore`
 - [ ] ② 서비스 코드 — `app/`
 - [ ] ③ 이탈 판단 · 학습 코드 — `training/` · `data_pipeline/`
 - [ ] ④ 입력 쪽 연구 코드 — 받아쓰기 · 화자 분리 실험
 - [ ] ⑤ 문서 · 실험 기록 — `docs/` · `experiments/`
-- [ ] ⑥ 지원 몫 자리 — `contrib/jiwon/`
