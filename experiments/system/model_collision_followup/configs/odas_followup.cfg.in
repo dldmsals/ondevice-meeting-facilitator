@@ -1,0 +1,75 @@
+# ODAS config for the CPU-load benchmark: simulated_default_geometry (4-mic circle, r = 0.035 m)
+# Tracks are printed to stdout (terminal sink) and parsed by src/pipeline.py. Requires the sprintf-fixed ODAS build
+# (models/odas_fixed, configs/odas_sprintf_fix.patch); the unpatched build emits only "}" lines on this glibc.
+# = 0/90/180/270 deg. Input is interleaved s16le 4ch 16 kHz from a FIFO written by src/odas_benchmark.py.
+# Based on config/odaslive/respeaker_usb_4_mic_array.cfg (SSL/SST/SSS parameters unchanged).
+# @FIFO@ and @OUT@ are filled in by odas_benchmark.py.
+
+version = "2.1";
+
+raw:
+{
+    fS = 16000;
+    hopSize = 128;
+    nBits = 16;
+    nChannels = 4;
+    interface: { type = "file"; path = "@FIFO@"; }
+}
+
+mapping: { map: (1, 2, 3, 4); }
+
+general:
+{
+    epsilon = 1E-20;
+    size: { hopSize = 128; frameSize = 256; };
+    samplerate: { mu = 16000; sigma2 = 0.01; };
+    speedofsound: { mu = 343.0; sigma2 = 25.0; };
+    mics = (
+        { mu = ( +0.035, +0.000, +0.000 ); sigma2 = ( +0.000, +0.000, +0.000, +0.000, +0.000, +0.000, +0.000, +0.000, +0.000 ); direction = ( +0.000, +0.000, +1.000 ); angle = ( 80.0, 100.0 ); },
+        { mu = ( +0.000, +0.035, +0.000 ); sigma2 = ( +0.000, +0.000, +0.000, +0.000, +0.000, +0.000, +0.000, +0.000, +0.000 ); direction = ( +0.000, +0.000, +1.000 ); angle = ( 80.0, 100.0 ); },
+        { mu = ( -0.035, +0.000, +0.000 ); sigma2 = ( +0.000, +0.000, +0.000, +0.000, +0.000, +0.000, +0.000, +0.000, +0.000 ); direction = ( +0.000, +0.000, +1.000 ); angle = ( 80.0, 100.0 ); },
+        { mu = ( +0.000, -0.035, +0.000 ); sigma2 = ( +0.000, +0.000, +0.000, +0.000, +0.000, +0.000, +0.000, +0.000, +0.000 ); direction = ( +0.000, +0.000, +1.000 ); angle = ( 80.0, 100.0 ); }
+    );
+    spatialfilters = ( { direction = ( +0.000, +0.000, +1.000 ); angle = (60.0, 120.0); } );   # widened from 80-100: simulated talkers are ~18 deg above the array
+    nThetas = 181;
+    gainMin = 0.25;
+};
+
+sne: { b = 3; alphaS = 0.1; L = 150; delta = 3.0; alphaD = 0.1; }
+
+ssl:
+{
+    nPots = 4; nMatches = 10; probMin = 0.5; nRefinedLevels = 1; interpRate = 4;
+    scans = ( { level = 2; delta = -1; }, { level = 4; delta = -1; } );
+    potential: { format = "undefined"; interface: { type = "blackhole"; }; };
+};
+
+sst:
+{
+    mode = "kalman"; add = "dynamic";
+    active = ( { weight = 1.0; mu = 0.4; sigma2 = 0.0025 } );
+    inactive = ( { weight = 1.0; mu = 0.25; sigma2 = 0.0025 } );
+    sigmaR2_prob = 0.0025; sigmaR2_active = 0.0225; sigmaR2_target = 0.0025;
+    Pfalse = 0.1; Pnew = 0.1; Ptrack = 0.8;
+    theta_new = 0.9; N_prob = 5; theta_prob = 0.8; N_inactive = ( 250, 250, 250, 250 ); theta_inactive = 0.9;
+    kalman: { sigmaQ = 0.001; };
+    particle: { nParticles = 1000; st_alpha = 2.0; st_beta = 0.04; st_ratio = 0.5; ve_alpha = 0.05; ve_beta = 0.2; ve_ratio = 0.3; ac_alpha = 0.5; ac_beta = 0.2; ac_ratio = 0.2; Nmin = 0.7; };
+    target: ();
+    tracked: { format = "json"; interface: { type = "terminal"; }; };
+}
+
+sss:
+{
+    mode_sep = "dds"; mode_pf = "ms"; gain_sep = 1.0; gain_pf = 10.0;
+    dds: { }; dgss: { mu = 0.01; lambda = 0.5; }; dmvdr: { };
+    ms: { alphaPmin = 0.07; eta = 0.5; alphaZ = 0.8; thetaWin = 0.3; alphaWin = 0.3; maxAbsenceProb = 0.9; Gmin = 0.01; winSizeLocal = 3; winSizeGlobal = 23; winSizeFrame = 256; };
+    ss: { Gmin = 0.01; Gmid = 0.9; Gslope = 10.0; };
+    separated: { fS = 16000; hopSize = 128; nBits = 16; interface: { type = "file"; path = "/dev/null"; }; };
+    postfiltered: { fS = 16000; hopSize = 128; nBits = 16; gain = 10.0; interface: { type = "file"; path = "/dev/null"; }; };
+};
+
+classify:
+{
+    frameSize = 4096; winSize = 3; tauMin = 88; tauMax = 551; deltaTauMax = 20; alpha = 0.3; gamma = 0.05; phiMin = 0.5; r0 = 0.2;
+    category: { format = "undefined"; interface: { type = "blackhole"; } }
+}
