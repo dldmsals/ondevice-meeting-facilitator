@@ -1,8 +1,8 @@
-# GPU 컴퓨터의 Claude에게: Qwen2.5-1.5B LoRA 학습 작업 지시
+# Qwen2.5-1.5B LoRA 학습 절차 (GPU 컴퓨터)
 
-이 폴더만으로 작업할 수 있게 준비했다. 할 일은 **학습 → 병합 → GGUF Q4_0 변환**까지다.
-- 보드(RUBIK Pi) 평가는 다른 세션이 맡는다. 너는 보드에 접속하지 않는다.
-- 결과 GGUF 파일과 로그를 사용자에게 넘기면 끝이다.
+이 폴더만으로 학습할 수 있게 준비했다. 할 일은 **학습 → 병합 → GGUF Q4_0 변환**까지다.
+- 보드(RUBIK Pi) 평가는 따로 한다. 이 절차에서는 보드에 접속하지 않는다.
+- 결과 GGUF 파일과 로그를 보드 평가로 넘기면 끝이다.
 
 ## 0. 배경 (한 단락)
 - 회의 보조 시스템에서 KoELECTRA가 "이탈"을 감지하면, Qwen2.5-1.5B-Instruct(보드 GPU에서 GGUF Q4_0로 실행)가 대화 상태를 4가지 중 하나로 판단한다. 판단 결과는 `{"type":"AGENDA_SHIFT|OFF_AGENDA|SOCIAL|CURRENT","agenda_id":번호|null}` 형식이다.
@@ -64,7 +64,7 @@
    - 정확도 변화가 학습 효과인지 양자화 경로 차이인지 구분하기 위해 필요하다.
 8. **(선택) 빠른 확인:** 변환한 GGUF를 `llama-cli`나 `llama-server`로 val 몇 개에 넣어서 JSON이 정상으로 나오는지 본다.
 
-## 3. 사용자에게 넘길 결과물
+## 3. 결과물 (보드 평가로 넘김)
 - `out/qwen2.5-1.5b-instruct-lora-v1-q4_0.gguf` (약 1GB)
 - `out/qwen2.5-1.5b-instruct-selfquant-q4_0.gguf` (대조군, 약 1GB)
 - `out/lora_v1/train_log.json`, `out/lora_v1/val_predictions.json`, `out/lora_v1/adapter/` (작음)

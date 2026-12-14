@@ -1,4 +1,4 @@
-# Claude 전달용 — Qwen 입력 최적화 실험 자료 구분
+# Qwen 입력 최적화 실험 자료 — 먼저 읽을 것
 
 ## 중요: 파일 세트를 섞지 말 것
 
@@ -24,4 +24,4 @@
 - 각 사례는 15턴(최종 판단 대상 턴 포함), 마지막 턴의 `classifier_output=1`.
 - 입력/정답은 DEV 및 TEST 각각 `sample_id` 전수 일치 검증됨.
 
-실험 참고 문서는 `01_experiment_E0-E9/EXPERIMENT_PLAN.md`, 새 데이터 형식 설명은 `02_blind_dataset_240/CLAUDE_DATA_HANDOFF.md`를 우선 확인.
+실험 참고 문서는 `01_experiment_E0-E9/EXPERIMENT_PLAN.md`, 새 데이터 형식 설명은 `02_blind_dataset_240/README.md`를 우선 확인.
