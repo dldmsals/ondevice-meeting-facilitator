@@ -31,7 +31,7 @@ flowchart LR
 | [`data_pipeline/`](data_pipeline/) | 합성 회의 만들기 · 라벨링 · 받아쓰기 잡음 | 데이터 |
 | [`experiments/`](experiments/) | 실험 E09~E49 — 요소별(`stt` · `diarization` · `classifier` · `qwen` · `intervention` · `records` · `system`)로 나눠, 실험마다 계획 · 미리 정한 판단 규칙 · 결과 숫자 · 전용 스크립트 | 근거 |
 | [`tools/`](tools/) | 녹화 · 재생 시험 · 설문 · 분석 그래프 같은 보조 도구 | — |
-| [`docs/`](docs/) | 설계 문서 · 결정 기록 · 진행기록 · 발표 자료 | — |
+| [`docs/`](docs/) | 설계 문서 · 결정 기록 · 발표 자료 | — |
 
 누가 만든 코드든 사람별로 나누지 않고 하는 일에 맞는 폴더에 둔다.
 
