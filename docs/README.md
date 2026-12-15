@@ -1,14 +1,13 @@
 # docs — 문서
 
-문서 번호(00~21)는 쓴 순서다. 본문에 나오는 "문서/NN"은 아래 표의 NN번 문서, "D-NNN"은 [`decisions.md`](decisions.md)의 결정, "E-NN"은 [`experiments/`](../experiments/)의 실험이다(실험 링크는 요소 폴더로 간다).
+문서 번호는 쓴 순서다. 본문에 나오는 "문서/NN"은 아래 표의 NN번 문서, "D-NNN"은 [`decisions.md`](decisions.md)의 결정, "E-NN"은 [`experiments/`](../experiments/)의 실험이다(실험 링크는 요소 폴더로 간다).
 
 | 폴더 · 파일 | 문서 |
 |---|---|
-| [`01_planning/`](01_planning/) | [00 주제 원안](01_planning/00_주제_원안.md) · [01 클라이언트 요구사항](01_planning/01_클라이언트_요구사항.md) · [02 개발자 검토](01_planning/02_개발자_검토.md) · [03 핑퐁 합의안](01_planning/03_핑퐁_합의안.md) · [04 진행 계획](01_planning/04_진행계획.md) |
 | [`02_design/`](02_design/) | [05 파이프라인 설계](02_design/05_파이프라인_설계.md) · [06 프리셋 설계](02_design/06_프리셋_설계.md) · [07 임계값 근거](02_design/07_임계값_근거.md) · [08 좋은 회의 정의](02_design/08_좋은회의_정의.md) · [09 개입 설계 근거](02_design/09_개입설계_근거.md) · [16 Qwen 입출력 형식](02_design/16_Qwen_입출력형식.md) |
 | [`03_data/`](03_data/) | [10 라벨링 지침](03_data/10_라벨링_지침.md) · [11 데이터셋 조사](03_data/11_데이터셋_조사.md) · [12 보유 데이터 요약](03_data/12_보유데이터_요약.md) · [13 회의 데이터 생성 프롬프트](03_data/13_회의데이터_생성프롬프트.md) · [15 LLM 라벨링 프롬프트](03_data/15_LLM_라벨링_프롬프트.md) |
-| [`04_hardware/`](04_hardware/) | [14 화자 분리 동기 녹화](04_hardware/14_화자분리_동기녹화.md) · [17 자유 회의 녹화 시나리오](04_hardware/17_자유회의_녹화_시나리오.md) · [18 기사 검토 — 실시간 음성 · 온디바이스](04_hardware/18_기사검토_실시간음성_온디바이스.md) · [19 TTS API 후보](04_hardware/19_TTS_API_후보.md) |
-| [`05_presentation/`](05_presentation/) | [20 개입 문구 레퍼런스 · 설문안](05_presentation/20_개입문구_레퍼런스_설문안.md) · [21 발표 슬라이드 구성안](05_presentation/21_발표_슬라이드_구성안.md) · [`figures/`](05_presentation/figures/) 개입 시점 설문 그래프 · [`screenshots/`](05_presentation/screenshots/) 서비스 화면(가짜 회의 데이터로 찍음) |
+| [`04_hardware/`](04_hardware/) | [14 화자 분리 동기 녹화](04_hardware/14_화자분리_동기녹화.md) |
+| [`05_presentation/`](05_presentation/) | [`figures/`](05_presentation/figures/) 개입 시점 설문 그래프 · [`screenshots/`](05_presentation/screenshots/) 서비스 화면(가짜 회의 데이터로 찍음) |
 | [`decisions.md`](decisions.md) | 결정 기록 D-001~ (날짜 · 결정 · 이유 · 버린 대안 · 상태 · 근거) |
 | [`progress_log.md`](progress_log.md) | 진행 기록 요약 — 9월 기획부터 12월 발표 · 저장소 정리까지 날짜 순서 |
 
