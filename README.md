@@ -111,7 +111,7 @@ bash app/deploy/deploy_service.sh   # 회의 중이면 올리지 않음
 
 ## 문서
 
-- [설계 문서 목록](docs/README.md) — 요구사항 · 파이프라인 설계 · 임계값 근거 · 라벨링 지침
+- [설계 문서 목록](docs/README.md) — 파이프라인 설계 · 개입 근거 · 라벨링 지침 · 데이터 조사
 - [결정 기록](docs/decisions.md) — 결정마다 이유 · 버린 대안
 - [진행 기록](docs/progress_log.md) — 9월 기획부터 12월 발표까지
 
