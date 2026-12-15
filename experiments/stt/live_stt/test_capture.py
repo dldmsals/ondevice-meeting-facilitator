@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""Test recorder that writes a session folder in the teammate's demo format, for checking stt_session.py.
+"""Test recorder that writes a session folder in the demo session format, for checking stt_session.py.
   audio.pcm / audio.json : arecord hw:CARD=Array, 16 kHz 2ch S16_LE; start_ms = board UTC ms of the first sample
   diar.jsonl             : every 20 ms {"t_ms", "spk"}; spk = nearest seat to the XVF3800 direction (within 25 deg),
                            null when the chip says no speech, -1 when no seat is close enough
   seats.json             : {"names": ["참석자 1", ...], "seat_doa": [...]}
 Seats: given with --seats "57,293", otherwise learned on the fly (a new speech direction more than 25 deg from every
-seat becomes a new seat, up to 4). Much simpler than the teammate's diarization (no smoothing, no camera); it only
-produces data in the same format. The chip is read with the teammate's doa_logger.read (imported, not modified).
-Run with ~/eunmin_작업/venv/bin/python (pyusb).
+seat becomes a new seat, up to 4). Much simpler than the main diarization (no smoothing, no camera); it only
+produces data in the same format. The chip is read with doa_logger.read (imported, not modified).
+Run with ~/meeting_ai/venv/bin/python (pyusb).
 
 usage: python test_capture.py <session dir> [--dur 30] [--seats "57,293"]"""
 import argparse, json, os, subprocess, sys, threading, time
 
-sys.path.insert(0, os.path.expanduser("~/eunmin_작업"))
+sys.path.insert(0, os.path.expanduser("~/meeting_ai"))
 import usb.core  # noqa: E402
 from doa_logger import VID, PID, read  # noqa: E402
 

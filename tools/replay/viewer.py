@@ -148,7 +148,7 @@ class LiveSource:
                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.PIPE)
 
     def start(self):
-        self._start(self.video_cmd(), 'exec ~/eunmin_작업/venv/bin/python -u ~/eunmin_작업/데모/board_live.py')
+        self._start(self.video_cmd(), 'exec ~/meeting_ai/venv/bin/python -u ~/meeting_ai/데모/board_live.py')
 
     def video_cmd(self):
         # 카메라는 작은 코어(0~3)에 둔다. 받아쓰기가 큰 코어(4~7)를 쓴다 (팀원 live_stt.py와 같은 배치)
@@ -163,7 +163,7 @@ class LiveSource:
         if self.save and getattr(self, 'save_video', False) and not br:
             # 11-26: 카메라를 한 번만 열어 원본(1080p 15fps, 다시 압축 안 함, 프레임마다 벽시계 시각 -copyts)은 세션 폴더에,
             # 줄인 화면은 맥으로 (record_session.sh와 같은 방식). 이미 있으면 video_<시각>.mkv
-            d = f'~/eunmin_작업/데모/세션/{self.save}'
+            d = f'~/meeting_ai/데모/세션/{self.save}'
             v = (f'mkdir -p {d} && V={d}/video.mkv && {{ [ -e $V ] && V={d}/video_$(date +%s).mkv; true; }} && '
                  f'exec taskset -c 0-3 ffmpeg -hide_banner -loglevel error -nostdin -f v4l2 -input_format mjpeg '
                  f'-video_size 1920x1080 -framerate 15 -timestamps mono2abs -thread_queue_size 512 -i {CAM} '

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 지원 KV test stage 2 (2026-12-01): after stage 1 (run.log ALL_DONE), variants E then C on the same 130 points.
+# KV test stage 2 (2026-12-01): after stage 1 (run.log ALL_DONE), variants E then C on the same 130 points.
 set -u
 D=~/stt_live/kvtest; cd "$D"
 say() { echo "[$(TZ=Asia/Seoul date "+%F %T KST")] $*"; }

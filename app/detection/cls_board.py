@@ -2,7 +2,7 @@
 """보드용 안건 관련도 분류기 (D-110 잡음학습 W4 ep2, ONNX int8, CPU onnxruntime) — 11-25.
 
   모듈:  from cls_board import Relevance;  r = Relevance(dir);  r.p_rel(안건 글, 'A: …\nB: …')   → 관련 확률
-  재기:  taskset -c 4-7 ~/eunmin_작업/venv/bin/python cls_board.py bench <dev_in.jsonl> [N] [--threads 4]
+  재기:  taskset -c 4-7 ~/meeting_ai/venv/bin/python cls_board.py bench <dev_in.jsonl> [N] [--threads 4]
 
 입력은 학습 때와 같다: (현재 안건 글, 최근 4턴 창) 쌍, 512토큰에서 창 쪽만 자름. 보드에는 numpy·onnxruntime·tokenizers만 필요.
 """

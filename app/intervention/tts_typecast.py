@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""진행 보조 목소리를 Typecast API로 (12-04, 사용자 "그냥 TTS만 API로 하자, 한국어 음성 뭐가 자연스러워?" → "Typecast API로 구현하는 방법을 도와줘").
+"""진행 보조 목소리를 Typecast API로 (12-04).
 D-123: 밖으로 나가는 것은 진행 보조가 말할 **틀 문장 글자뿐**(안건 제목 포함). 받아쓰기·회의 소리는 보내지 않는다.
   그래서 Smart Emotion(앞뒤 문맥 previous_text/next_text로 말투를 정함)은 쓰지 않는다 — 그 문맥이 곧 회의 내용이다. 말투는 preset으로 고정.
-키는 사용자가 직접 넣는다: ~/eunmin_작업/.secrets/typecast_api_key (권한 600). 키는 화면·기록·URL에 넣지 않는다(헤더 X-API-KEY로만).
+키는 사용자가 직접 넣는다: ~/meeting_ai/.secrets/typecast_api_key (권한 600). 키는 화면·기록·URL에 넣지 않는다(헤더 X-API-KEY로만).
 표준 라이브러리만 쓴다(tts_api.py처럼). 공식 Python SDK(typecast-python)도 있지만 보드 서비스 venv에 새로 깔아야 해서 HTTP로 직접 부른다.
 
   python3 tts_typecast.py setkey                      키를 붙여 넣으면(화면에 안 보임) 키 파일에 권한 600으로 저장 — 사용자가 직접 친다
@@ -17,7 +17,7 @@ API: https://api.typecast.ai · POST /v1/text-to-speech (모델 ssfm-v31, langua
 """
 import argparse, hashlib, html, io, json, os, stat, sys, time, urllib.error, urllib.parse, urllib.request, wave
 
-W = os.path.expanduser('~/eunmin_작업')
+W = os.path.expanduser('~/meeting_ai')
 KEY_FILE = f'{W}/.secrets/typecast_api_key'
 BASE = 'https://api.typecast.ai'
 MODEL, LANG = 'ssfm-v31', 'kor'

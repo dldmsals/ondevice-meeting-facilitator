@@ -21,7 +21,7 @@
 | `train_1.5b/build_lora_data.py` | 학습 데이터 만들기 |
 | `train_1.5b/train_lora.py`, `merge_lora.py` | 학습, 병합 |
 | `train_1.5b/run_lora_eval.sh` | 보드에서 dev → test → 연속 회의 순서로 평가 |
-| `gpu_handoff_1.5b/`, `gpu_handoff_3b/` | GPU 컴퓨터로 넘긴 묶음(3B는 `--base` 옵션 추가) |
+| `gpu_train_1.5b/`, `gpu_train_3b/` | GPU 서버 학습 묶음(3B는 `--base` 옵션 추가) |
 
 ## 이어진 것
 

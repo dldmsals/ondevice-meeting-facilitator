@@ -4,7 +4,7 @@
 언어 = 한국어 지정, 배경 글 없음(사용자: 안건 키워드 점수는 필요 없다). 데모 서비스와 따로 만든 가상환경(venv_qwenasr)에서.
 조각·채점은 다른 방법과 같다(e39_run.cuts → 맥 e39_score.py). 글자는 보드 E39 폴더와 맥 전용 폴더에만.
 
-  ~/eunmin_작업/venv_qwenasr/bin/python e39_qwen.py --model ~/eunmin_작업/모델/Qwen3-ASR-0.6B --out 결과/m3_qwen.jsonl [--threads 4] [--dtype float32|bfloat16] [--limit 5]
+  ~/meeting_ai/venv_qwenasr/bin/python e39_qwen.py --model ~/meeting_ai/모델/Qwen3-ASR-0.6B --out 결과/m3_qwen.jsonl [--threads 4] [--dtype float32|bfloat16] [--limit 5]
 """
 import argparse, json, os, resource, sys, time
 import numpy as np

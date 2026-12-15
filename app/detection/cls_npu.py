@@ -2,7 +2,7 @@
 """보드 NPU(QNN HTP)용 안건 관련도 분류기 — TFLite int8(convert_tflite.py) + 팀 공용 tflite_qnn.py(시스템 TFLite C API + QNN delegate) — 11-25.
 
   모듈:  from cls_npu import RelevanceNPU;  r = RelevanceNPU(경로, 'htp');  r.p_rel(안건 글, 창)  → (관련 확률, 토큰 수)
-  dev:   ~/eunmin_작업/venv/bin/python cls_npu.py dev <dev_in.jsonl> <out.jsonl> [--backend htp|cpu] [--model tflite/cls_seq192_int8.tflite] [--n N]
+  dev:   ~/meeting_ai/venv/bin/python cls_npu.py dev <dev_in.jsonl> <out.jsonl> [--backend htp|cpu] [--model tflite/cls_seq192_int8.tflite] [--n N]
          (라벨 없는 입력 → {id, p_rel, ms}. 채점은 맥에서)
 입력 만드는 법은 convert_tflite.py와 같다: 192토큰 고정, 창 쪽만 자름, 남는 자리는 pad(1), position_ids = 2..n+1.
 """

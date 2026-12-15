@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""C + short answer test (지원, 2026-12-01). Teammate files only read (dev_ext_in.jsonl, LoRA v0.2).
+"""C + short answer test (2026-12-01). Existing files only read (dev_ext_in.jsonl, LoRA v0.2).
 
 C = original v0.2 prompt order, [후보] "N초째" frozen to 20초, turns 1..7 read ahead into the KV cache.
 Short answer = the fixed start of the answer '{"read":"' is put into the prompt (assistant prefill) and only ONE token is

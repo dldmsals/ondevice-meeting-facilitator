@@ -2,7 +2,7 @@
 """안건 관련도 분류기(D-110, klue/roberta-base 잡음학습 W4 ep2)를 보드 NPU(QNN HTP)용 TFLite로 (11-25, 사용자: 분류기는 NPU).
 팀 공용 KoELECTRA 변환(~/rubik-model-collision/src/convert_koelectra.py)과 같은 방식 — 보드의 팀 공용 .venv-convert로 실행만 한다.
 
-  cd ~/eunmin_작업/분류기 && ~/rubik-model-collision/.venv-convert/bin/python convert_tflite.py [--act int8|int16] [--mask-min -15] [--tag 이름]
+  cd ~/meeting_ai/분류기 && ~/rubik-model-collision/.venv-convert/bin/python convert_tflite.py [--act int8|int16] [--mask-min -15] [--tag 이름]
   1차(11-25): 전부 int8 → 정확도 무너짐(dev Macro F1 0.898 → 0.477, fp32 TFLite는 torch와 같음). 원인 후보: 어텐션 마스크(−10000)와
   BERT 활성값 튐이 int8 눈금을 거칠게 만듦 → --mask-min(마스크 아래쪽을 잘라 −15로; exp(−15)≈3e−7이라 결과는 그대로) ·
   --act int16(A16W8: 가중치 int8, 활성값 int16 — HTP 지원)

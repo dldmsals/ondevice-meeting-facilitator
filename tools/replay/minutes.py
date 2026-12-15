@@ -5,7 +5,7 @@
   python3 tools/replay/minutes.py 세션ID --host <보드 IPv6>    보드에서 가져와 만든다
   python3 tools/replay/minutes.py 세션ID                        이미 가져온 것으로 만든다
 
-입력 (보드 ~/eunmin_작업/데모/세션/세션ID/ → 맥 데이터/데모/세션ID/)
+입력 (보드 ~/meeting_ai/데모/세션/세션ID/ → 맥 데이터/데모/세션ID/)
   utts.jsonl   발언마다 {spk, start_ms, end_ms, text} — board_live.py가 받아쓴 것. {"ev":"reset"} 줄이 있으면 그 뒤만 쓴다
   seats.json   이름, 자리, 발언 시간
   diar.jsonl   20ms마다 화자 (길이 계산에만 쓴다)
@@ -25,7 +25,7 @@ def fetch(sid, host, root=ROOT):
     os.makedirs(d, exist_ok=True)
     for f in ('utts.jsonl', 'seats.json', 'diar.jsonl'):
         subprocess.run(['scp', '-q', '-o', f'ControlPath={CTRL}',
-                        f'ubuntu@[{host}]:eunmin_작업/데모/세션/{sid}/{f}', os.path.join(d, f)],
+                        f'ubuntu@[{host}]:meeting_ai/데모/세션/{sid}/{f}', os.path.join(d, f)],
                        check=(f != 'diar.jsonl'), timeout=60)
     return d
 

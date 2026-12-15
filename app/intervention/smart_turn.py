@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Smart Turn v3 (Pipecat, BSD-2) — 말이 끝났는지 소리로 판단 (12-01 E28, 사용자 "Smart Turn부터 보드에서 측정해봐").
+"""Smart Turn v3 (Pipecat, BSD-2) — 말이 끝났는지 소리로 판단 (12-01 E28).
 
 말이 멈춘 순간까지의 마지막 8초(16kHz 한 채널)를 넣으면 '말 끝남' 확률(0~1)을 낸다. 0.5 넘으면 끝남.
 공식 inference.py는 transformers의 WhisperFeatureExtractor를 쓰는데, 보드에 transformers를 깔지 않으려고 같은 계산을 numpy로 옮겼다
@@ -89,7 +89,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('cmd', choices=['bench', 'wav', 'check'])
     ap.add_argument('path', nargs='?')
-    ap.add_argument('--model', default=os.path.expanduser('~/eunmin_작업/모델/smart-turn/smart-turn-v3.2-cpu.onnx'))
+    ap.add_argument('--model', default=os.path.expanduser('~/meeting_ai/모델/smart-turn/smart-turn-v3.2-cpu.onnx'))
     ap.add_argument('--cores', default='')
     ap.add_argument('--threads', type=int, default=1)
     ap.add_argument('--n', type=int, default=50)

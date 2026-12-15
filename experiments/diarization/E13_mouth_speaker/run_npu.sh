@@ -1,6 +1,6 @@
 #!/bin/sh
 # E13: 입 랜드마크만 팀 공용 AI Hub MediaPipe 모델로 바꿔 trial01 전체 (얼굴 상자는 맥 YuNet 결과)
-cd ~/eunmin_작업/E13
+cd ~/meeting_ai/E13
 M=~/rubik-model-collision/models/vision
 for v in "w8a8_htp w8a8 htp" "float_htp float htp" "float_cpu float cpu"; do
   set -- $v

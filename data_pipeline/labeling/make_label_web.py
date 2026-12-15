@@ -42,7 +42,7 @@ def main():
         agenda = [l for l in io.open(f, encoding='utf-8').read().split('\n## 회의', 1)[0].split('\n') if re.match(r'^\d+\. ', l)]
         meetings.append({'conv': info['conv'], 'title': title, 'agenda': agenda, 'turns': info['turns'],
                          'owner': own.get(info['conv'], '미정')})
-    order = ['같이', '은민', '지원', '미정']
+    order = ['같이'] + sorted({m['owner'] for m in meetings} - {'같이', '미정'}) + ['미정']
     meetings.sort(key=lambda m: (order.index(m['owner']) if m['owner'] in order else 9, m['conv']))
     present = [o for o in order if any(m['owner'] == o for m in meetings)]
     data = json.dumps({'meetings': meetings, 'owners': present}, ensure_ascii=False, separators=(',', ':'))

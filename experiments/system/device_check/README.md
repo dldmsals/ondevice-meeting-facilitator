@@ -13,7 +13,7 @@
 | 위치 | 무엇 |
 |---|---|
 | `camera/cam_view.py` | 보드 카메라를 PC 창으로 실시간 보기(Windows, PuTTY 필요). 비밀번호는 실행할 때 묻는다 |
-| `camera/카메라_실시간보기_handoff.md` | 사용법 |
+| `camera/카메라_실시간보기.md` | 사용법 |
 | `speaker_mic/qwen_speak_test.py` | Qwen 답을 목소리로 내보내는 시험 |
 | `speaker_mic/live_gate_test.py` | 말하는 동안 마이크 무시 시험 |
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Speaker-labelled transcript from a diarization session (teammate's demo format), on the board.
+"""Speaker-labelled transcript from a diarization session (demo session format), on the board.
 
-Session folder (teammate's board_signal/viewer --save, or test_capture.py):
+Session folder (board_signal/viewer --save, or test_capture.py):
   audio.pcm   16 kHz 2-channel S16_LE raw audio, growing while the session runs
   audio.json  {"start_ms": <board UTC epoch ms of the first sample>}   (or pass --start-ms)
   diar.jsonl  one line per 20 ms: {"t_ms": ..., "spk": 0|1|...|null|-1}  (null = silence, -1 = outside every seat)

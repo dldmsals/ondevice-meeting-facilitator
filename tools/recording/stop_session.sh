@@ -2,7 +2,7 @@
 # 뒤에서 도는 녹화를 멈추고 결과를 보여 준다.
 #   stop_session.sh 세션ID
 set -u
-OUT=~/eunmin_작업/녹화/${1:?사용법: stop_session.sh 세션ID}
+OUT=~/meeting_ai/녹화/${1:?사용법: stop_session.sh 세션ID}
 [ -f "$OUT/pid" ] || { echo "[없음] $1 녹화가 돌고 있지 않다"; exit 1; }
 PID=$(cat "$OUT/pid")
 # SIGINT가 아니라 SIGTERM을 보낸다. start_session.sh가 뒤에서(&) 띄운 프로세스는 SIGINT를 무시한다

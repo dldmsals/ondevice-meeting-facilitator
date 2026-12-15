@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Score KV prefill-ahead test: latency A vs B, decision agreement, sanity vs teammate v02c."""
+"""Score KV prefill-ahead test: latency A vs B, decision agreement, sanity vs v02c."""
 import json, statistics as st, sys
 
 rows = [json.loads(l) for l in open(sys.argv[1], encoding='utf-8')]
@@ -52,4 +52,4 @@ for r in ok:
               f"B {r['B'].get('text')} P{(r['B'].get('P') or {}).get('offtopic')} -> {dec(r['B'])}")
 if ref:
     m = [r for r in ok if r['id'] in ref]
-    print(f"sanity A vs teammate v02c raw: {sum(r['A'].get('text') == ref[r['id']]['raw'] for r in m)}/{len(m)}")
+    print(f"sanity A vs v02c raw: {sum(r['A'].get('text') == ref[r['id']]['raw'] for r in m)}/{len(m)}")

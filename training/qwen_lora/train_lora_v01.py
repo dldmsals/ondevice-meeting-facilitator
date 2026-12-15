@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Qwen2.5-1.5B-Instruct LoRA — v0.1 형식(문서/16, D-102·D-105). 팀 공용 `train_lora.py`(팀 공유 Qwen 실험 자료, 11-19)의 복사본.
+"""Qwen2.5-1.5B-Instruct LoRA — v0.1 형식(문서/16, D-102·D-105). 앞선 Qwen 실험의 `train_lora.py`(11-19)를 복사해 고친 것.
 
 원본에서 바꾼 것만:
   · 평가(evaluate): `type` 대신 v0.1의 `read`·`act`(other면 `agenda`까지)가 맞으면 정답. say는 맞추지 않고 §4 길이만 본다.
