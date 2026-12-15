@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """360° 두 띠 화면에서 얼굴 검출기 비교 (E13, 보드에서). 팀 공용 pipeline의 BlazeFace(float, CPU)를 두 방식으로 돌린다.
 
-  cd ~/eunmin_작업/E13 && taskset -c 0-3 .venv/bin/python detector_compare.py --replay replay --mode full --out 결과/det_blaze_full
+  cd ~/meeting_ai/E13 && taskset -c 0-3 .venv/bin/python detector_compare.py --replay replay --mode full --out 결과/det_blaze_full
   모드  full   팀 공용 pipeline 그대로 — 화면 전체를 256×256으로 줄여(비율 유지, 아래 채움) 한 번
         tiles  위·아래 띠를 이어 붙인 360° 한 줄(cam_mouth.py와 같음)을 띠 높이 정사각형 타일로 잘라 여러 번 (얼굴을 거의 안 줄임)
 

@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """데모 보드 프로그램: 마이크 → 화자 판단 → 받아쓰기. 모든 판단을 보드에서 한다 (문서/05 ①-4, D-090).
 
-  ~/eunmin_작업/venv/bin/python -u ~/eunmin_작업/데모/board_live.py [--save 세션ID]
+  ~/meeting_ai/venv/bin/python -u ~/meeting_ai/데모/board_live.py [--save 세션ID]
   시험: --replay 폴더   (마이크 대신 그 폴더의 signals.jsonl + audio.pcm/json을 실시간 속도로 흘린다)
 
 맥의 viewer.py가 SSH로 띄우고, 표준입력으로 명령을 보내고, 표준출력의 JSON 줄을 받는다.
@@ -20,19 +20,19 @@
          {"ev":"fac_ready"|"fac_cls"|"fac_call"|"fac_say"|"fac_switch"|"fac_done", …}  진행 판단 (facilitator.py 참고)
 
 마이크는 PipeWire(parec)로 연다 — 팀원의 실시간 받아쓰기(live_stt.py)와 같은 방식이라 함께 쓸 수 있다.
-받아쓰기 (큰 코어 4~7, 한국어). 팀원 파일·모델은 실행·읽기만 하고 고치지 않는다.
+받아쓰기 (큰 코어 4~7, 한국어). 기존 받아쓰기 파일·모델은 실행·읽기만 하고 고치지 않는다.
   --stt sensevoice (기본, 11-19~): 팀 받아쓰기 평가 ~/stt_eval의 sherpa-onnx SenseVoice-small int8(2024-07-17)을 이 프로세스 안에서
       4스레드로. 팀원 측정: Zeroth 글자 오류 2.4%/방 2.6%, 문장당 약 0.5초 (whisper base 13.1%/19.2%, 약 5초).
       설정은 팀원 stt_session.py와 같다 (language=ko, use_itn=True). 데모 가상환경에 sherpa-onnx 1.13.8 + numpy 설치.
   --stt whisper: 이전 방식. 팀원과 같은 whisper.cpp. 짧은 조각도 30초로 채워 분석하므로 `-ac`로 조각 길이 + 1초만 분석한다
       (E11). 원래대로는 --ac-margin 0.
-원본 소리는 저장하지 않는다. --save일 때만 발언 텍스트와 화자 기록을 ~/eunmin_작업/데모/세션/세션ID/에 남긴다.
+원본 소리는 저장하지 않는다. --save일 때만 발언 텍스트와 화자 기록을 ~/meeting_ai/데모/세션/세션ID/에 남긴다.
 --save-audio(11-26, 사용자 요청)를 함께 주면 이 프로그램이 들은 마이크 소리(audio.pcm/json, 16kHz 2채널)와 20ms마다의 소리 크기·칩 방향
 (signals.jsonl)도 같은 폴더에 남긴다 — 그대로 --replay 폴더가 된다(나중에 같은 회의로 다시 돌려 보기). 보드에만 둔다.
 """
 import argparse, array, collections, json, math, os, queue, re, signal, subprocess, sys, tempfile
 import threading, time, wave
-sys.path.insert(0, os.path.expanduser('~/eunmin_작업'))
+sys.path.insert(0, os.path.expanduser('~/meeting_ai'))
 # 저장소(app/)에서 돌릴 때: 옆 폴더(input · detection · intervention · records · server)의 모듈도 찾게 한다.
 # 보드에는 이 폴더들이 없어 건너뛴다(보드는 deploy_service.sh가 올린 예전 폴더 배치 그대로).
 _APP = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -57,8 +57,8 @@ SV_DIR = f'{HOME}/stt_eval/models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2
 SV_CORES, SV_THREADS = {4, 5, 6, 7}, 4
 # 말 끝남 판단 (12-01 E28): Smart Turn v3.2 int8(pipecat-ai, BSD-2, 한국어 포함). 큰 코어 하나에 약 0.12초, 작은 코어는 0.6초라 큰 코어 7.
 # 20ms 칸 기준: 쉼 0.2초(10칸)에서 판단 · 그 앞 1초에 말소리 0.3초(15칸) 이상 · 다시 말함 = 말소리 3칸 이어짐
-TURN_MODEL = f'{HOME}/eunmin_작업/모델/smart-turn/smart-turn-v3.2-cpu.onnx'
-TURN_DIR = f'{HOME}/eunmin_작업/파이프라인'                  # smart_turn.py (저장소 app/intervention/)
+TURN_MODEL = f'{HOME}/meeting_ai/모델/smart-turn/smart-turn-v3.2-cpu.onnx'
+TURN_DIR = f'{HOME}/meeting_ai/파이프라인'                  # smart_turn.py (저장소 app/intervention/)
 TURN_CORES, TURN_GAP_N, TURN_MIN_N, TURN_ON_N = {7}, 10, 15, 3
 HALLU = re.compile(r'^[\s\-\[\(]*(시청해\s*주셔서\s*감사합니다|구독과\s*좋아요|MBC\s*뉴스|감사합니다|자막.*제공'
                    r'|다음\s*영상에서\s*(또\s*)?(만나요|뵙겠습니다)|시청\s*감사합니다)?[\s.!?…\]\)]*$')
@@ -77,8 +77,8 @@ def emit(obj):
             pass                                    # 맥이 끊겨도 받아쓰기와 저장은 끝까지 한다
 
 
-CAM_PY = os.path.expanduser('~/eunmin_작업/E13/.venv/bin/python')       # cv2가 있는 E13 환경
-CAM_SCRIPT = os.path.expanduser('~/eunmin_작업/E13/cam_live.py')
+CAM_PY = os.path.expanduser('~/meeting_ai/E13/.venv/bin/python')       # cv2가 있는 E13 환경
+CAM_SCRIPT = os.path.expanduser('~/meeting_ai/E13/cam_live.py')
 CAM_PORT, CAM_NEAR, CAM_TOL, CAM_STALE_MS = 5591, 45.0, 25.0, 700
 CAM_LAG_MS = 0                                 # 11-30: 입 움직임이 소리보다 약 0.8초 늦어 보였지만(free_goodmeeting 30초 표본 77→86%), 보정하면
                                                # rec3 정답 기준 91% → 86%로 오히려 낮아짐 — 표본이 작아 결론 못 냄. 기본은 보정 없음(지연 0),
@@ -86,13 +86,13 @@ CAM_LAG_MS = 0                                 # 11-30: 입 움직임이 소리�
 CAM_MOVE, CAM_GAP, CAM_OV = 0.35, 0.15, 0.45   # 11-30: NPU 랜드마크는 맥 MediaPipe보다 mouth가 낮게 나와(말하는 사람 0.47~0.81, 듣는 사람 ~0.2)
                                                # 절대 기준 0.6(D-098) 대신: 가장 큰 입이 0.35 이상이고 다음보다 0.15 높으면 그 사람, 둘 다 0.45 이상이면 겹침
 CAM_FIX_AGREE, CAM_FIX_OFF, CAM_FIX_FACE = 30.0, 45.0, 0.5
-# 12-08 카메라로 자리 방향 바로잡기 (사용자 "마이크 각도가 겹치더라도 카메라로 잡아야지"): 12-07 세 사람 회의 3번 모두 셋째 자리가 앞사람 방향으로
+# 12-08 카메라로 자리 방향 바로잡기 (마이크 각도가 겹쳐도 카메라로 잡는다): 12-07 세 사람 회의 3번 모두 셋째 자리가 앞사람 방향으로
 # 잘못 등록됐다(4°·1°·3° 차이). 그 회의들에서 얼굴 '위치'는 세 사람 모두 97% 프레임에서 잡혔지만, 입 '움직임'은 참석자 A·B에서 말할 때와 안 할 때가
 # 거의 같았다(AUC 0.51·0.60, 참석자 C 0.72) → 입만으로는 못 가른다. 그래서 얼굴 위치를 쓴다: 마이크 방향과 카메라 각도는 회전 하나(회의마다 다름,
 # 같은 회의 안 자리끼리는 8~24° 차이)만큼 어긋나 있으니, 두 자리 이상이 같은 어긋남(±CAM_FIX_AGREE)에 모이면 그 값으로 나머지 자리를 본다.
 # 어긋남이 CAM_FIX_OFF 넘게 다르고, 그 자리 카메라 각도에 실제 얼굴이 있고(최근 프레임의 CAM_FIX_FACE 이상), 고친 방향이 다른 자리와 겹치지 않으면
 # 마이크 방향을 카메라에서 구한 방향으로 바꾼다. 아니면(두 자리뿐이라 어느 쪽이 틀렸는지 모름 등) 화면에 알리기만 한다.
-# 카메라 화자 판단 (11-30, 사용자 "카메라 실시간 연결"): 마이크 우선(D-098). 말소리 방향 45° 안에 등록 자리가 둘 이상이거나(stt_session.py의 --near)
+# 카메라 화자 판단 (11-30): 마이크 우선(D-098). 말소리 방향 45° 안에 등록 자리가 둘 이상이거나(stt_session.py의 --near)
 # 어느 자리에도 안 맞으면(-1), 그 자리들 중 입이 가장 움직이는 사람으로 정한다(CAM_MOVE·CAM_GAP). 둘 이상 움직이면 겹침(ov)으로 적는다.
 
 
@@ -141,7 +141,7 @@ class CamProc:
 
 
 def led_on_event(e):
-    """진행 보조 이벤트 → 마이크 LED (12-01, 사용자 "원래 LED로 개입하려던 걸 마이크로"). 문서/03 L1 조용한 신호 · 문서/05 틈 기다리기.
+    """진행 보조 이벤트 → 마이크 LED (12-01). 9월 설계의 조용한 신호 · 문서/05 틈 기다리기.
     문장 준비(fac_say) = 주황 숨쉬기(손 들기) → 재생(fac_play) = 보라 → 끝나면 평소(칩 기본 방향 표시).
     Qwen '참음'(이탈 같지만 확신 θ 미만, 0.5 이상) = 말없이 주황 숨쉬기 6초. 목소리 끔이면 평소 표시만(mic_led.Led voice=False)."""
     if LED is None:
@@ -428,7 +428,7 @@ class Audio:
 
 
 class TurnEnd:
-    """말 끝남 판단 (12-01 E28, 사용자 "끊김이 안 오면 끼어드는 건 원래대로, Smart Turn 규칙 넣어줘").
+    """말 끝남 판단 (12-01 E28).
     소리 크기(화자 판단과 같은 바닥+12dB)로 0.2초 쉬면, 그 순간까지 마지막 8초를 Smart Turn v3.2(int8, 큰 코어 7, 약 0.12초)로 판단해
     on_verdict({t_ms, p, ms, still})로 넘긴다. still = 판단이 끝났을 때도 아직 조용(다시 말하기 시작했으면 False).
     쉬다가 다시 말하면(3칸 = 60ms 이어짐) on_onset(). 화자 판단(spk)은 말 끝난 뒤 0.5초 유지되므로 쉼은 소리 크기로 본다."""
@@ -642,7 +642,7 @@ def main():
     def start_fac(kind, agendas):
         global FAC
         if FAC is None and agendas:
-            log = os.path.join(sdir, 'fac.jsonl') if sdir else os.path.expanduser('~/eunmin_작업/데모/fac_last.jsonl')
+            log = os.path.join(sdir, 'fac.jsonl') if sdir else os.path.expanduser('~/meeting_ai/데모/fac_last.jsonl')
             FAC = FacProc(kind, agendas, log, a.fac_from_ms, not a.no_tts, a.cand_s, json.loads(a.fac_cfg) if a.fac_cfg else None)
             if st.get('begun'):                                # 이미 '회의 시작'을 누른 뒤에 띄웠으면
                 FAC.begin()
@@ -651,7 +651,7 @@ def main():
     st['dz'] = Diarizer(1)
     sdir = utt_f = diar_f = None
     if a.save:
-        sdir = os.path.expanduser(f'~/eunmin_작업/데모/세션/{a.save}')
+        sdir = os.path.expanduser(f'~/meeting_ai/데모/세션/{a.save}')
         again = os.path.exists(sdir)                      # 연결이 끊겨 다시 띄우면 이어 쓴다
         os.makedirs(sdir, exist_ok=True)
         utt_f = open(os.path.join(sdir, 'utts.jsonl'), 'a', encoding='utf-8')

@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""회의 비서 서비스 — 보드가 띄우는 웹 서버 (12-02, 사용자 "개발자 viewer 말고 진짜 사용자가 쓸 서비스. 맥 브라우저면 나만 쓴다").
+"""회의 비서 서비스 — 보드가 띄우는 웹 서버 (12-02, 개발자 viewer가 아니라 실제 사용자가 쓰는 서비스).
 
 보드(RUBIK Pi)가 이 서버를 띄우면, 같은 와이파이의 누구든 휴대폰·노트북 브라우저로 http://<보드>:8800 에 들어와
 ① 회의 만들기(모임 종류·참석자·안건·진행 보조 설정·목소리·기록) ② 자리 등록 ③ 회의 중 화면(지금 안건·다음 안건·진행 보조가 한 말·발언 비율)
 ④ 회의 기록 을 쓴다. 처리는 전부 보드(board_live.py — 받아쓰기·화자·진행 보조·Smart Turn·LED·목소리, D-090). 브라우저는 화면만.
 맥 viewer.py가 SSH로 하던 일(카메라 ffmpeg + board_live 명령·이벤트)을 보드 안에서 대신한다. viewer는 개발자 도구로 그대로 둔다.
 
-  보드:  ~/eunmin_작업/venv/bin/python ~/eunmin_작업/데모/meet_server.py [--port 8800]
+  보드:  ~/meeting_ai/venv/bin/python ~/meeting_ai/데모/meet_server.py [--port 8800]
   맥 시험: python3 app/server/meet_server.py --fake <저장된 세션 폴더> [--fake-speed 4]
           (board_live 대신 그 회의 기록을 실제 시간처럼 흘린다 — 카메라·목소리 없음)
 외부 패키지 없이 표준 라이브러리만. 화면은 web/index.html 하나(외부 CDN 없음 — 인터넷 없는 회의실에서도 동작).
@@ -17,7 +17,7 @@ from datetime import datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HOME = os.path.expanduser('~')
-W = f'{HOME}/eunmin_작업'
+W = f'{HOME}/meeting_ai'
 PY = f'{W}/venv/bin/python'
 LOCK = '/tmp/stt_board.lock'                       # 보드 작업 잠금(다른 실험과 겹치지 않게)
 CAM = '/dev/v4l/by-id/usb-Magic_Control_Technology_Corp._j5create_360_Meeting_Webcam_V1.00.31-video-index0'
@@ -40,7 +40,7 @@ except Exception as _e:                            # noqa: BLE001
 
 KINDS = ['가정', '사내', '학생', '교직원']        # Qwen v0.2가 배운 모임 종류
 # 개입 빈도 3단계 → 진행 보조 값 (문서/06 프리셋 설계: 시간당 상한 사내 4·가정 6, 같은 종류 쿨다운 5분)
-# led_s (12-07 D-136): 목소리보다 먼저 켜는 말없는 LED — 안건 밖 발언 2개 + 이 초. 시점 설문 세 무리 중앙(문서/20 §7-9)
+# led_s (12-07 D-136): 목소리보다 먼저 켜는 말없는 LED — 안건 밖 발언 2개 + 이 초. 시점 설문 세 무리 중앙
 FREQ = {'적게': {'cand_s': 30, 'theta': 0.95, 'min_gap_s': 300, 'max_per_hour': 4, 'led_s': 13.5},
         '보통': {'cand_s': 20, 'theta': 0.90, 'min_gap_s': 180, 'max_per_hour': 6, 'led_s': 7.5},
         '자주': {'cand_s': 15, 'theta': 0.85, 'min_gap_s': 90, 'max_per_hour': 10, 'led_s': 4.0}}
@@ -83,7 +83,7 @@ def now_ms():
     return int(time.time() * 1000)
 
 
-# ---- 회의 끝나고 받는 파일 (12-08, 사용자 "녹음 파일 + 텍스트 파일(결정사항 할일 포함) 제공") ----
+# ---- 회의 끝나고 받는 파일 (12-08: 녹음 파일 + 텍스트 파일, 결정사항 · 할 일 포함) ----
 # 회의록(글): 요청할 때마다 meeting.json + utts.jsonl로 새로 만든다 → 회의 끝 화면에서 카드를 확정·고친 것도 바로 들어간다.
 # 녹음: 회의를 만들 때 '녹음 남기기'(record.audio, 참석자 동의)를 켠 회의만. board_live가 남긴 audio.pcm(16kHz 2채널)에서
 #   받아쓰기에 쓰는 채널(board_live STT_CH = 1, 잡음 줄인 소리)만 골라 m4a(AAC 48kbps, 1시간 약 21MB)로. ffmpeg가 없으면 wav.
@@ -668,7 +668,7 @@ class Meeting:
             threading.Thread(target=self._end_watch, daemon=True).start()
 
     def _add_agenda(self, arg):
-        """12-08 (사용자 "회의진행중에도 새안건을 등록하고 싶을 때 등록할 수 있는 기능"): 맨 뒤에 붙인다.
+        """12-08 회의 중 새 안건 등록: 맨 뒤에 붙인다.
         지금 안건은 그대로 — '다음 안건' 버튼·전환 말·분류기(안 다룬 안건으로만)로 넘어간다. 틀린 입력은 화면에 글로 알린다."""
         if self.state not in ('preparing', 'setup', 'running'):
             raise RuntimeError('회의가 끝나서 안건을 더할 수 없어요.')
@@ -907,7 +907,7 @@ if x is None:
     a = t.generate(TXT, sid=0, speed={float(speed)}); x = np.array(a.samples, dtype=np.float64); sr = a.sample_rate
 x = x / (np.abs(x).max() + 1e-9)
 x = np.tanh({v["tts_drive"]} * x) / np.tanh({v["tts_drive"]}) * {v["tts_peak"]}
-f = "/tmp/eunmin_meet_preview.wav"
+f = "/tmp/meet_preview.wav"
 with wave.open(f, "wb") as w:
     w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes((np.clip(x, -1, 1) * 32767).astype(np.int16).tobytes())
 subprocess.run(["pw-play", f], timeout=30)

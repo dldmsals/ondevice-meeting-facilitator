@@ -1,6 +1,6 @@
 # 입 움직임 화자 판단 (화자 분리 2단계 시제품)
 
-실험: [실험/E13_입모양_화자/](../../실험/E13_입모양_화자/README.md). 형식 약속: [문서/14 §4](../../문서/14_화자분리_동기녹화.md).
+실험: E13 입 모양 화자(실험 기록 `실험/E13_입모양_화자/`는 올리지 않음). 형식 약속: [문서/14 §4](../../../docs/04_hardware/14_화자분리_동기녹화.md).
 **맥에서 녹화 자료로 돌리는 오프라인 시제품이다.** 보드 실시간판은 아직 없다(E13 README §8 후보·조건).
 
 ```
@@ -67,7 +67,7 @@ experiments/diarization/E13_mouth_speaker/.venv/bin/python experiments/diarizati
 - iCloud가 입력을 비워 두면(`ls -lO`에 dataless) 읽다가 멈춘다. 입력을 스크래치에 복사해 `--signals 복사본 --board-live 복사본`으로 돌린다.
 - `사례/`: 1단계와 카메라가 다른 순간마다 자리별 얼굴 조각을 시간순으로 붙인 그림(노란 테두리 = 그 순간). **소리 정보를 넣지 않아** 그림만 보고 판정할 수 있다. 수치는 `사례.json`.
 
-## 보드 (RUBIK Pi 3, `~/eunmin_작업/E13/`)
+## 보드 (RUBIK Pi 3, `~/meeting_ai/E13/`)
 
 | 파일 | 하는 일 |
 |---|---|
@@ -80,6 +80,6 @@ experiments/diarization/E13_mouth_speaker/.venv/bin/python experiments/diarizati
 | `run_lm3.sh` | 478점 모델을 변환 없이 QNN GPU backend로 trial01 전체 (11-19) |
 | `bench_backend.py` | 478점 모델 실행 1회의 시간과 CPU 시간 — `bench_backend.py gpu 300` / `cpu 300` |
 
-보드 가상환경 `~/eunmin_작업/E13/.venv`(467MB, 맥과 같은 판). 결과는 `실험/E13_입모양_화자/README.md` §5-6~5-10.
+보드 가상환경 `~/meeting_ai/E13/.venv`(467MB, 맥과 같은 판). 결과는 `실험/E13_입모양_화자/README.md` §5-6~5-10.
 
 **`사례/` 그림에는 참가자 얼굴이 있으니 팀 밖으로 보내지 않는다.** (`cam.jsonl`·`spk.jsonl`은 숫자뿐이다)

@@ -5,7 +5,7 @@ usage: python crop_dets.py <video.mjpeg> <examples.json> <out_dir>"""
 import json, os, sys
 import numpy as np
 import cv2
-sys.path.insert(0, os.path.expanduser("~/eunmin_작업/E13"))
+sys.path.insert(0, os.path.expanduser("~/meeting_ai/E13"))
 from cam_mouth import mjpeg_frames  # noqa: E402
 
 video, exj, out = sys.argv[1:4]

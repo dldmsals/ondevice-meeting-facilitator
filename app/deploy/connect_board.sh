@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 보드 전원을 다시 켠 뒤 맥 노트북에서 한 번에 (11-30, 사용자 "전원 뺄 때마다 새로 연결 — 다른 노트북 없이 나 혼자"):
+# 보드 전원을 다시 켠 뒤 맥 노트북에서 한 번에 (11-30, 전원을 뺄 때마다 새로 연결, 노트북 한 대로):
 #   주소 찾기(find_board.sh) → 호스트 키가 우리 보드인지 확인 → SSH 연결(비밀번호 한 번) → 보드 점검(check_board.sh)
 #   bash app/deploy/connect_board.sh
 # 찾은 주소는 app/deploy/.board_host에 적어 두고, scenario_cmd.py가 기본 주소로 쓴다.
@@ -23,5 +23,5 @@ else
     echo "보드 비밀번호를 입력하세요 (화면에 안 보이는 게 정상)"
     ssh -fN -o ControlMaster=yes -o ControlPath=$CP -o ControlPersist=4h "ubuntu@$IP" || exit 1
 fi
-ssh -o ControlPath=$CP "ubuntu@$IP" 'bash ~/eunmin_작업/데모/check_board.sh'
+ssh -o ControlPath=$CP "ubuntu@$IP" 'bash ~/meeting_ai/데모/check_board.sh'
 echo "viewer·명령에는 --host $IP"

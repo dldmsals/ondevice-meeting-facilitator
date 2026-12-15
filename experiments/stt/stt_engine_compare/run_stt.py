@@ -60,7 +60,7 @@ def edit(a, b):
 def whisper(wav, a):
     """Note: whisper-cli's own default is beam 5 / best-of 5, so --beam 1 without --greedy still decodes with beam 5
     (the earlier w_*_greedy runs did). --greedy passes -bs 1 -bo 1. --ac passes -ac = ceil((dur + 1 s) * 50), max 1500
-    (as in the teammate's E11). --pin runs on the big cores 4-7 like the live system."""
+    (as in E11). --pin runs on the big cores 4-7 like the live system."""
     cmd = [WBIN, "-m", f"{WDIR}/{a.model}", "-l", "ko", "-t", str(a.threads), "-nt", "-np", "-f", wav]
     if a.pin:
         cmd = ["taskset", "-c", "4-7"] + cmd

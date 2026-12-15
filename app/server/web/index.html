@@ -493,7 +493,7 @@ function renderSetup(){
   pr('#pFac', M.ready.fac, '진행 보조 준비 (분류기·판단 모델)');
   pr('#pTts', M.ready.tts, M.signal==='voice'?'목소리 준비 (나올 문장을 미리 만들어 둬요)':'목소리 — 이번 회의는 쓰지 않아요');
   pr('#pCam', M.ready.cam, '카메라 준비');
-  // 12-08 사용자 "다시 버튼이 안먹어 자리 등록때": 등록된 자리는 '등록됨'이 '듣는 중'을 가려 [다시]를 눌러도 화면이 그대로였다 → 듣는 중을 먼저.
+  // 12-08 자리 등록 때 [다시]가 안 먹던 문제: 등록된 자리는 '등록됨'이 '듣는 중'을 가려 [다시]를 눌러도 화면이 그대로였다 → 듣는 중을 먼저.
   // 듣는 동안 다른 [등록]·[다시]는 막는다(보드는 한 번에 한 자리 — 겹쳐 누르면 앞 자리 등록이 끝나지 않았다)
   const busy = M._regging!=null;
   $('#seats').innerHTML = M.names.map((n,i)=>{
@@ -506,7 +506,7 @@ function renderSetup(){
   $('#beginBtn').disabled = !M.ready.fac;
   $('#beginBtn').textContent = M.ready.fac ? '회의 시작' : '준비 중…';
 }
-// 12-08 사용자 "회의 시작전에 화자 분리 제대로 되었는지 확인할 수 있게": 등록 방향 그림 + 지금 들리는 사람 + 확인 표시 + 방향 겹침 알림.
+// 12-08 회의 시작 전에 화자 분리를 확인할 수 있게: 등록 방향 그림 + 지금 들리는 사람 + 확인 표시 + 방향 겹침 알림.
 // 버튼이 있는 #seats는 다시 그리지 않고(누르는 중 사라지면 안 눌린다) 글·색만 바꾼다. 기준은 board_live와 같다(25° 안 = 그 자리, 45° 안 두 자리는 카메라로).
 const SEAT_TOL=25, SEAT_NEAR=45, HEARD_N=3;                       // 확인 = 0.5초 알림 3번(약 1.5초) 그 사람으로 들림
 function angGap(a,b){ return Math.abs(((a-b+540)%360)-180); }
@@ -621,7 +621,7 @@ function renderMeeting(){
   }
   $('#caps').innerHTML = caps.slice(-4).reverse().map(c=>`<div class="cap"><b style="color:${COLORS[(c.spk??0)%6]}">${esc(M.names[c.spk]||'?')}</b> ${esc(c.text)}</div>`).join('') || '<div class="muted">아직 없어요</div>';
 }
-// 12-07 사용자 "화면에 보조 말이 계속 떠 있는데 개입할 때만 떠야지": 말한 때부터 SAY_SHOW_MS 동안만 보인다(지난 말은 회의 끝 화면 "진행 보조가 한 말")
+// 12-07 보조 말은 개입할 때만 띄운다: 말한 때부터 SAY_SHOW_MS 동안만 보인다(지난 말은 회의 끝 화면 "진행 보조가 한 말")
 const SAY_SHOW_MS = 15000;
 // seen = 이 화면이 말을 받은 시각(보드 시계와 섞지 않는다). 다시 연결해 받은 지난 말(seen 없음)은 안 띄운다
 function sayVisible(){ const on = !!(lastSay && lastSay.seen && Date.now()-lastSay.seen < SAY_SHOW_MS + (lastSay.kind==='summary'?5000:0)); const c=$('#sayCard'); if (c) c.classList.toggle('hidden', !on); return on; }

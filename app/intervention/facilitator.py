@@ -22,7 +22,7 @@
     기다리던 Qwen 개입은 취소한다. 마무리 정리·회의 끝 말 발언에서는 분류기 전환을 하지 않는다.
   {"ev":"fac_say","text","agenda","call_end_ms","wall_ms"}  말할 문장 (화면·TTS용)   {"ev":"fac_switch","agenda","title"}
 Qwen이 도는 동안에도 발언 판정은 계속한다(Qwen은 따로 스레드, 결과는 같은 대기열로 돌아온다).
-소리(11-26, 사용자 "tts도 연결해봐"): sherpa-onnx VITS 한국어(팀원이 보드에 둔 mimic3 ko_KO kss_low, 작은 코어 2스레드)로
+소리(11-26): sherpa-onnx VITS 한국어(팀원이 보드에 둔 mimic3 ko_KO kss_low, 작은 코어 2스레드)로
   안건이 정해지면 나올 수 있는 틀 문장(안건 수 × 7)을 뒤에서 미리 합성해 두고, fac_say 때 말이 끊기면(0.7초 조용, 최대 5초 기다림)
   기본 출력(pw-play → Dell 사운드바)으로 재생. 재생 중(+0.5초) 마이크로 다시 들어온 발언은 판단에서 뺀다.  {"ev":"fac_tts",...}
 llama-server는 이 프로그램이 127.0.0.1:8097에 따로 띄우고 끝날 때 끈다(기존 8080 서버·설정은 안 건드림). 받아쓰기가 큰 코어 4~7을
@@ -31,8 +31,8 @@ llama-server는 이 프로그램이 127.0.0.1:8097에 따로 띄우고 끝날 �
 import itertools, json, os, queue, re, subprocess, sys, threading, time, http.client
 
 HOME = os.path.expanduser('~')
-sys.path.insert(0, f'{HOME}/eunmin_작업/파이프라인')       # qwen_board_run · say_template · speak_gate · qwen_system_v01.txt
-sys.path.insert(0, f'{HOME}/eunmin_작업/분류기')           # cls_npu (NPU 분류기)
+sys.path.insert(0, f'{HOME}/meeting_ai/파이프라인')       # qwen_board_run · say_template · speak_gate · qwen_system_v01.txt
+sys.path.insert(0, f'{HOME}/meeting_ai/분류기')           # cls_npu (NPU 분류기)
 # 저장소(app/)에서 돌릴 때: 옆 폴더(input · detection · intervention · records · server)의 모듈도 찾게 한다.
 # 보드에는 이 폴더들이 없어 건너뛴다(보드는 deploy_service.sh가 올린 예전 폴더 배치 그대로).
 _APP = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -45,9 +45,9 @@ import speak_gate as SG
 import agenda_cue as AC                                     # 전환 말로 바로 바꾸기 (11-26 E22 2차)
 import mid_summary as MS                                    # 11-30 E27 중간 정리 — 12-08부터 버튼에서 안 씀(다른 곳에서 쓰면 다시)
 
-MODEL = f'{HOME}/qwen/lora/qwen2.5-1.5b-eunmin-lora-v02-q4_0.gguf'
-CLS_MODEL = f'{HOME}/eunmin_작업/분류기/tflite/cls_seq192_int8_mask-15.tflite'
-SYSTEM = f'{HOME}/eunmin_작업/파이프라인/qwen_system_v01.txt'
+MODEL = f'{HOME}/qwen/lora/qwen2.5-1.5b-lora-v02-q4_0.gguf'
+CLS_MODEL = f'{HOME}/meeting_ai/분류기/tflite/cls_seq192_int8_mask-15.tflite'
+SYSTEM = f'{HOME}/meeting_ai/파이프라인/qwen_system_v01.txt'
 THETA, CAND_S, TAU, W_CLS, W_QWEN = 0.9, 30.0, 0.30, 4, 8
 KEY_HOLD_MS = 60000                     # 11-30 E27: 다음 안건 키로 넘긴 뒤 60초는 분류기 전환을 막는다 (전환 말은 그대로)
 SHORT_CH, SHORT_MS = 4, 1000            # 11-30 E26: 글자 4개 미만이거나 1초 미만 발언은 안건 전환(분류기)에 쓰지 않는다 (시작 잡음 "이거."·"아 아."로 안건 3이 됐다)
@@ -70,7 +70,7 @@ NET_N, NET_X = 2, 2.0
 NET_OTH_P, NET_OTH_SHARE = 0.7, 0.5                     # 12-08 다른 안건 문 (E47 §8, 돌리기 전에 정한 값)
 TTS_DIR = f'{HOME}/rubik-model-collision/models/tts/vits-mimic3-ko_KO-kss_low'      # 팀 공용 모델 — 읽기만
 QUIET_S, MAX_WAIT_S = 0.7, 5.0
-# 12-01 E28 (사용자 "끊김이 안 오면 끼어드는 건 원래대로, Smart Turn 규칙 넣어줘"): 개입 문장을 들고 기다리는 동안 board_live가
+# 12-01 E28: 개입 문장을 들고 기다리는 동안 board_live가
 # 소리로 0.2초 쉰 곳마다 Smart Turn 끝남 확률을 보내 준다. 문장이 끝난 쉼(ST_THR 초과)이 이어지는 중이면 바로 말한다.
 # 아니면 예전대로 0.7초 조용(화자 판단 기준 — 화자 판단이 0.5초 유지돼 실제로는 약 1.2초) 또는 5초 상한에서 말한다.
 ST_THR = 0.5
@@ -82,19 +82,19 @@ ST_THR = 0.5
 # → 창 시작을 부를 때 8턴쯤 되게 늦추고(n_exp), 그래도 9턴을 넘으면 새로 읽는다(약 5초, 정확도 우선).
 PF_LEAD, PF_MAX = 10.0, 9               # 처음 미리 읽기는 약 300토큰(보드 약 7초)이라 기준 10초 전부터
 TPL_CLOSE, PRE_READ = '<|im_end|>\n<|im_start|>assistant\n', '{"read":"'
-# 12-07 (사용자 "민상 목소리로 바꿔줘"): 목소리를 Typecast 「민상」(D-124 설문과 같은 목소리)으로. 밖으로 보내는 것은 미리 정한
+# 12-07: 목소리를 Typecast 「민상」(D-124 설문과 같은 목소리)으로. 밖으로 보내는 것은 미리 정한
 # 틀 문장(안건 제목 포함)뿐이다 — 받아쓰기에서 뽑은 글(중간 정리의 결정 구)은 보내지 않는다(D-123). 기밀 회의 · 키 없음 · 실패면 VITS.
-# 같은 문장·설정은 보드 디스크(~/eunmin_작업/tts_cache/typecast)에 남겨 다시 부르지 않는다(크레딧 아낌, 인터넷 끊겨도 씀).
+# 같은 문장·설정은 보드 디스크(~/meeting_ai/tts_cache/typecast)에 남겨 다시 부르지 않는다(크레딧 아낌, 인터넷 끊겨도 씀).
 TC_VOICE = 'tc_5c3c52ca5827e00008dd7f38'           # 민상 (ssfm-v31, 감정 normal)
 TC_RACE_S = 1.5                         # 12-07: 민상 합성을 시작하고 이만큼 지나도 안 오면 VITS도 같이 만들어 먼저 된 쪽을 쓴다(민상이 먼저면 민상)
 DEC_SAY = '정한 내용은 화면에 적어 뒀어요.'          # 민상일 때 중간 정리의 결정 구 대신 말하는 문장(결정 구는 화면에만)
-TTS_SPEED, TTS_DRIVE, TTS_PEAK = 1.3, 2.5, 0.95     # 11-26 사용자 "더 빠르게, 더 크게": 1.3배(말소리 약 15% 짧아짐), 부드러운 누름(tanh)으로 평균 크기를 올리고 최대 0.95
+TTS_SPEED, TTS_DRIVE, TTS_PEAK = 1.3, 2.5, 0.95     # 11-26 더 빠르고 크게: 1.3배(말소리 약 15% 짧아짐), 부드러운 누름(tanh)으로 평균 크기를 올리고 최대 0.95
 READS = ['agenda', 'other', 'task', 'social', 'offtopic', 'proc']
 LETTERS = 'ABCDEFGH'
 
 
 def parse_agenda(s):
-    """안건 한 줄 → {title, kw, desc} (11-30, 문서/17 녹화 시나리오 형식).
+    """안건 한 줄 → {title, kw, desc} (11-30, 녹화용 안건 형식).
     "제목 (키워드1, 키워드2) — 설명" / "제목 (키워드): 설명" / "제목" 모두 받는다."""
     s = s.strip()
     desc = ''
@@ -256,17 +256,17 @@ class Facilitator:
         self.allowed = set()                                              # 밖으로 보내도 되는 문장 = 미리 정한 틀 문장뿐(D-123). 12-08: 안건 추가 때 더한다
         self._tts_warm = None                                             # 12-08: VITS 회의면 _tts_loop가 넣는다 — 추가한 안건의 틀 문장을 미리 합성
         self.cand_s = cand_s                                                # 데모: --cand-s 20 (기본 30, D-104)
-        # 12-06 E36: 발언 수 기준 — 시점 설문에서 사람들은 초보다 '딴 얘기가 이어지는 발언'에서 눌렀다(문서/20 §7-8).
+        # 12-06 E36: 발언 수 기준 — 시점 설문에서 사람들은 초보다 '딴 얘기가 이어지는 발언'에서 눌렀다.
         # 안건 밖 발언(짧은 발언 빼고)이 cand_n개 이어지고 cand_min_s초가 지나면 기준 초 전이라도 묻는다. 0 = 끔(예전과 같음)
         self.cand_n = int(cfg.get('cand_n', 0))
         self.cand_min_s = float(cfg.get('cand_min_s', 5))
-        # 12-07 D-136 (사용자 "때로 나눠서 LED, 목소리 두 방식으로 개입하도록"): 이른 단계 = 말없는 LED, Qwen 없이 분류기만.
+        # 12-07 D-136 (LED · 목소리 두 단계로 개입): 이른 단계 = 말없는 LED, Qwen 없이 분류기만.
         # 안건 밖 덩어리에서 안건 밖 발언(짧은 발언 빼고)이 led_n개 이어지고 덩어리가 led_s초를 넘으면 fac_led 한 번(덩어리마다).
-        # 값은 시점 설문 세 무리 중앙(문서/20 §7-9): 자주 4 · 보통 7.5 · 적게 13.5초, 발언 2개(근거 1 — 첫마디에는 안 켬).
+        # 값은 시점 설문 세 무리 중앙: 자주 4 · 보통 7.5 · 적게 13.5초, 발언 2개(근거 1 — 첫마디에는 안 켬).
         # 목소리 단계(기준 초 → Qwen → θ)는 그대로. Qwen '참음' LED(D-120)도 그대로 둔다(사용자). 0 = 끔(재생 시험·예전과 같음).
         self.led_s = float(cfg.get('led_s', 0))
         self.led_n = int(cfg.get('led_n', 2))
-        # 12-07 E44 3차 (사용자 "다른 안건 거르기 시험"): 다른 안건 관련 확률이 led_other 이상인 발언은 LED 셈에서 뺀다 —
+        # 12-07 E44 3차 (다른 안건 거르기): 다른 안건 관련 확률이 led_other 이상인 발언은 LED 셈에서 뺀다 —
         # 재생에서 안건 얘기에 켜진 LED 4개가 모두 다음 안건 얘기를 먼저 꺼낸 것이었다. 0 = 거르지 않음. 값은 분류기 전환 기준 SW_HI(0.8).
         self.led_other = float(cfg.get('led_other', 0))
         self.tts_on, self.last_voice, self.play_from, self.play_until = tts, 0.0, 0.0, 0.0       # last_voice: board_live가 말소리 칸마다 갱신
@@ -290,7 +290,7 @@ class Facilitator:
 
     # ---- board_live.py 쪽에서 부른다 ----
     def add_agenda(self, line):
-        """12-08 (사용자 "회의진행중에도 새안건을 등록하고 싶을 때 등록할 수 있는 기능"): 서비스 화면 '+ 안건 추가' → 맨 뒤에 붙인다."""
+        """12-08 회의 중 새 안건 등록: 서비스 화면 '+ 안건 추가' → 맨 뒤에 붙인다."""
         self.q.put(('add', line, time.time()))
 
     def on_utt(self, u):
@@ -360,7 +360,7 @@ class Facilitator:
                 return 'turn_end', time.time() - t0, lp
             if time.time() - self.last_voice >= QUIET_S:
                 return 'quiet', time.time() - t0, None
-            if self.wait_mode != 'wait' and time.time() - t0 >= MAX_WAIT_S:        # 끊김이 안 오면 끼어든다 (12-01 사용자 "원래대로")
+            if self.wait_mode != 'wait' and time.time() - t0 >= MAX_WAIT_S:        # 끊김이 안 오면 끼어든다 (12-01)
                 return 'max_wait', time.time() - t0, None
             if self.wait_mode == 'wait' and time.time() - t0 >= self.give_up_s:     # 12-02 프리셋 '틈 올 때까지만': 끝내 틈이 없으면 말 안 함
                 return 'give_up', time.time() - t0, None
@@ -387,7 +387,7 @@ class Facilitator:
             self.log.write(json.dumps(obj, ensure_ascii=False) + '\n'); self.log.flush()
 
     def _start_server(self):
-        logf = open(f'{HOME}/eunmin_작업/데모/llama-server-fac.log', 'a')
+        logf = open(f'{HOME}/meeting_ai/데모/llama-server-fac.log', 'a')
         # 모델 올리기(OpenCL 커널 준비 포함)는 큰 코어에서 하고, 준비되면 모든 스레드를 작은 코어 0~3으로 옮긴다
         # (11-26 E21: 처음부터 작은 코어 2스레드로 묶으니 띄우는 데 55초 — 회의 중엔 받아쓰기가 큰 코어 4~7을 쓴다)
         try:                                                   # 8097에 이미 서버가 있으면(앞 실행이 남긴 것) 새로 띄우지 않는다
@@ -423,7 +423,7 @@ class Facilitator:
             vits=sherpa_onnx.OfflineTtsVitsModelConfig(model=f'{TTS_DIR}/ko_KO-kss_low.onnx', tokens=f'{TTS_DIR}/tokens.txt',
                                                        data_dir=f'{TTS_DIR}/espeak-ng-data'), num_threads=2, provider='cpu'))
         tts = sherpa_onnx.OfflineTts(cfg)
-        d = f'/tmp/eunmin_fac_tts_{os.getpid()}'; os.makedirs(d, exist_ok=True)
+        d = f'/tmp/fac_tts_{os.getpid()}'; os.makedirs(d, exist_ok=True)
 
         tc, n_by = None, {'typecast': 0, 'vits': 0}                         # 12-07 민상(Typecast) — 안 되면 VITS
         if self.voice_name == 'minsang':
@@ -529,7 +529,7 @@ class Facilitator:
                 if pending:
                     break
                 synth(text)
-        # 민상은 미리 만들지 않는다(12-07 데모: 37문장 46초 → 사용자 "미리 만들 필요 없는 거 아냐?"). 한 번 만든 문장은 디스크(tts_typecast)에 남는다
+        # 민상은 미리 만들지 않는다(12-07 데모: 37문장 46초). 한 번 만든 문장은 디스크(tts_typecast)에 남는다
         self._out({'ev': 'fac_tts_ready', 'n': len(self.cache), 'of': len(pre), 'sec': round(time.time() - t0, 1), 'voice': self.voice_name, 'by': dict(n_by),
                    'mode': 'pre' if tc is None else 'on_demand'})
         while True:
@@ -601,7 +601,7 @@ class Facilitator:
         # 커널 'fastrpc … Error Creating map -12'). 그때 진행 보조가 통째로 멈추지 않게 CPU 분류기(ONNX int8, 같은 학습본)로 넘어간다.
         from cls_board import Relevance
         self._out({'ev': 'fac_err', 'msg': f'NPU 분류기 실패({str(e)[:60]}) → CPU 분류기(ONNX int8)로 계속'})
-        self.R = Relevance(f'{HOME}/eunmin_작업/분류기', 2); self.cls_backend = 'cpu'
+        self.R = Relevance(f'{HOME}/meeting_ai/분류기', 2); self.cls_backend = 'cpu'
 
     def _p_all(self, win):
         try:
@@ -616,7 +616,7 @@ class Facilitator:
         t0 = time.time()
         try:                                                                                # NPU 분류기 + 첫 계산으로 확인
             from cls_npu import RelevanceNPU
-            self.R = RelevanceNPU(CLS_MODEL, 'htp', tok_dir=f'{HOME}/eunmin_작업/분류기/ckpt'); self.R.p_rel(self.cls_text[0], '시작')
+            self.R = RelevanceNPU(CLS_MODEL, 'htp', tok_dir=f'{HOME}/meeting_ai/분류기/ckpt'); self.R.p_rel(self.cls_text[0], '시작')
             self.cls_backend = 'npu'
         except Exception as e:
             self._cls_cpu(e)
@@ -808,7 +808,7 @@ class Facilitator:
                         self.qf.prefill(tpl_open(self.system) + self._fixed())                 # [안건] 줄이 바뀜 → 앞부분 다시 미리 읽기 (D-108)
                     self._out({'ev': 'fac_agenda', 'agendas': self.agendas, 'added': n, 'title': a['title'], 'input': x.strip(), 'cur': cur})
                 elif kind == 'next':                                                         # 12-08: [다음 안건으로] = 자동 전환이 안 됐을 때 사람이 넘기는 버튼 → 정리 없이 넘기기만
-                    self.begun = True                                                        #   (사용자 "제대로 안넘어갔을 때 내가 버튼을 누르는건데? 정리를 할필요가 없어" — 11-30 E27 중간 정리 목소리·화면은 뺌)
+                    self.begun = True                                                        #   (11-30 E27 중간 정리 목소리·화면은 뺌 — 버튼은 넘기기만)
                     N = len(self.agendas)
                     after_cue = bool(last_sw and last_sw['by'] in ('cue', 'next_cue') and last_sw['to'] == cur
                                      and time.time() - last_sw['wall'] < KEY_AFTER_CUE_S)

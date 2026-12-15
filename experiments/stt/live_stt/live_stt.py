@@ -14,7 +14,7 @@ Recording and recognition run in separate threads, so the mic is never paused wh
     CER 12.7%, RTF 0.44. Do NOT use -ac with base: it fell apart (CER 44%, repeated words). --model base turns -ac off.
 Transcript is printed and saved to ~/stt_live/transcripts/<start time>.txt. Stop with Ctrl+C.
 
-Note: the teammate's recording script opens the same mic directly (hw:CARD=Array); do not run both at once.
+Note: the recording script opens the same mic directly (hw:CARD=Array); do not run both at once.
 Run with ~/rubik-model-collision-followup/.venv/bin/python (webrtcvad).
 
 usage: python live_stt.py [--engine sensevoice|whisper] [--model small|base] [--beam] [--no-ac] [--ch 1] [--end 20] [--max-seg 8] [--min-db -50]"""

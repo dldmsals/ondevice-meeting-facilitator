@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""KV prefill-ahead test (지원, 2026-12-01). Teammate files are only read (dev_ext_in.jsonl, LoRA v0.2 gguf); nothing of theirs is changed.
+"""KV prefill-ahead test (2026-12-01). Existing files are only read (dev_ext_in.jsonl, LoRA v0.2 gguf); nothing is changed.
 
 Question: if the recent turns are read into Qwen's KV cache as they arrive (before the call), how much faster is the call,
 and does the needed prompt reorder change Qwen v0.2's decisions?
 
-Per decision point (dev_ext 130, same inputs as teammate v02c), interleaved on one server:
+Per decision point (dev_ext 130, same inputs as v02c), interleaved on one server:
   A  original order  : [모임][안건] + [현재 안건] + [후보] + [최근 대화] 8 turns  (fixed part warmed at meeting change, like v02c --warm)
   B  reordered       : [모임][안건] + [최근 대화] 8 turns + [현재 안건] + [후보]
      turns 1..7 are read ahead one by one (each step timed = cost while the meeting goes on), then the call is timed.
@@ -14,7 +14,7 @@ import argparse, glob, http.client, json, os, re, subprocess, time
 
 HOME = os.path.expanduser('~')
 LLAMA = f'{HOME}/dev/llm/llama.cpp/build/bin/llama-server'
-MODEL = f'{HOME}/qwen/lora/qwen2.5-1.5b-eunmin-lora-v02-q4_0.gguf'
+MODEL = f'{HOME}/qwen/lora/qwen2.5-1.5b-lora-v02-q4_0.gguf'
 PORT = 8098
 mono = time.monotonic
 GRAMMAR = r'''root ::= leave | other | speak

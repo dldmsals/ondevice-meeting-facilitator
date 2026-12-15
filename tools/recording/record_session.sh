@@ -7,7 +7,7 @@
 # 멈추기: 앞에서 돌리고 있으면 Ctrl-C, 뒤에서 돌리고 있으면 stop_session.sh 세션ID (SIGTERM).
 # 길게 녹화할 때는 SSH가 끊겨도 계속 돌도록 start_session.sh로 뒤에서 띄운다.
 set -u
-ROOT=~/eunmin_작업
+ROOT=~/meeting_ai
 SID=${1:-$(date -u +%Y%m%dT%H%M%SZ)}
 DUR=${2:-0}
 OUT=$ROOT/녹화/$SID

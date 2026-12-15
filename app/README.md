@@ -45,27 +45,27 @@ RUBIK Pi 3 위에서 도는 회의 진행 보조. 휴대폰 브라우저로 접�
 
 | 저장소 | 보드 |
 |---|---|
-| `server/meet_server.py` · `server/web/index.html` · `input/board_live.py` · `input/mic_led.py` · `intervention/facilitator.py` · `intervention/tts_typecast.py` | `~/eunmin_작업/데모/` |
-| `records/*.py` · `detection/agenda_cue.py` | `~/eunmin_작업/파이프라인/` |
-| `detection/qwen_board_run.py` · `qwen_system_v01.txt` · `intervention/smart_turn.py` · `speak_gate.py` · `say_template.py` | `~/eunmin_작업/파이프라인/` (배포 스크립트가 올리지 않음 — 처음에 손으로 둔 것) |
-| `detection/cls_board.py` · `cls_npu.py` | `~/eunmin_작업/분류기/` (배포 스크립트가 올리지 않음) |
-| `input/doa_logger.py` | `~/eunmin_작업/` (배포 스크립트가 올리지 않음) |
-| `input/cam_live.py` · `cam_mouth.py` · `yunet_npu.py` | `~/eunmin_작업/E13/` — cv2가 든 그 폴더의 `.venv`로 돈다 (배포 스크립트가 올리지 않음) |
+| `server/meet_server.py` · `server/web/index.html` · `input/board_live.py` · `input/mic_led.py` · `intervention/facilitator.py` · `intervention/tts_typecast.py` | `~/meeting_ai/데모/` |
+| `records/*.py` · `detection/agenda_cue.py` | `~/meeting_ai/파이프라인/` |
+| `detection/qwen_board_run.py` · `qwen_system_v01.txt` · `intervention/smart_turn.py` · `speak_gate.py` · `say_template.py` | `~/meeting_ai/파이프라인/` (배포 스크립트가 올리지 않음 — 처음에 손으로 둔 것) |
+| `detection/cls_board.py` · `cls_npu.py` | `~/meeting_ai/분류기/` (배포 스크립트가 올리지 않음) |
+| `input/doa_logger.py` | `~/meeting_ai/` (배포 스크립트가 올리지 않음) |
+| `input/cam_live.py` · `cam_mouth.py` · `yunet_npu.py` | `~/meeting_ai/E13/` — cv2가 든 그 폴더의 `.venv`로 돈다 (배포 스크립트가 올리지 않음) |
 
 ## 보드에만 있는 것 (저장소에 없음)
 
 | 무엇 | 보드 경로 |
 |---|---|
-| Qwen2.5-1.5B LoRA v0.2 (q4_0 GGUF) | `~/qwen/lora/qwen2.5-1.5b-eunmin-lora-v02-q4_0.gguf` |
+| Qwen2.5-1.5B LoRA v0.2 (q4_0 GGUF) | `~/qwen/lora/qwen2.5-1.5b-lora-v02-q4_0.gguf` |
 | llama.cpp (`llama-server`, GPU 빌드) | `qwen_board_run.py`의 `LLAMA` |
-| 분류기 (TFLite int8 · ONNX · 토크나이저) | `~/eunmin_작업/분류기/` |
+| 분류기 (TFLite int8 · ONNX · 토크나이저) | `~/meeting_ai/분류기/` |
 | SenseVoice-small int8 (받아쓰기) | `~/stt_eval/models/sherpa-onnx-sense-voice-…-2024-07-17/` |
-| 카메라 모델 — YuNet int8 TFLite · 입 랜드마크(MediaPipe w8a8) | `~/eunmin_작업/E13/yunet_288x2080_full_integer_quant.tflite` · `~/rubik-model-collision/models/vision/w8a8/mediapipe_face-tflite-w8a8/` |
-| Smart Turn v3.2 | `~/eunmin_작업/모델/smart-turn/smart-turn-v3.2-cpu.onnx` |
+| 카메라 모델 — YuNet int8 TFLite · 입 랜드마크(MediaPipe w8a8) | `~/meeting_ai/E13/yunet_288x2080_full_integer_quant.tflite` · `~/rubik-model-collision/models/vision/w8a8/mediapipe_face-tflite-w8a8/` |
+| Smart Turn v3.2 | `~/meeting_ai/모델/smart-turn/smart-turn-v3.2-cpu.onnx` |
 | VITS 한국어 TTS (Typecast가 안 될 때) | `~/rubik-model-collision/models/tts/vits-mimic3-ko_KO-kss_low/` |
 | NPU 실행 코드 `tflite_qnn` | `~/rubik-model-collision/src/` |
-| 파이썬 환경 | `~/eunmin_작업/venv/` — numpy · onnxruntime · tokenizers · transformers · sherpa-onnx · pyusb |
-| PIN · Typecast 키 | `~/eunmin_작업/데모/서비스/settings.json` · `~/eunmin_작업/.secrets/` |
+| 파이썬 환경 | `~/meeting_ai/venv/` — numpy · onnxruntime · tokenizers · transformers · sherpa-onnx · pyusb |
+| PIN · Typecast 키 | `~/meeting_ai/데모/서비스/settings.json` · `~/meeting_ai/.secrets/` |
 
 ## 맥에서 시험 (보드 없이)
 

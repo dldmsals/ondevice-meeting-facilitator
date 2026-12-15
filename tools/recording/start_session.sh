@@ -3,7 +3,7 @@
 #   start_session.sh 세션ID [초]
 set -u
 [ $# -ge 1 ] || { echo '사용법: start_session.sh 세션ID [초]'; exit 1; }
-ROOT=~/eunmin_작업
+ROOT=~/meeting_ai
 mkdir -p "$ROOT/녹화"
 # 같은 이름이 이미 있으면 띄우지 않는다. 예전에는 record_session.sh가 멈춰도 앞 녹화의 pid 파일을 보고
 # "[시작]"이라고 잘못 알렸다 (11-19 rec3_1119a: 도는 중인 녹화에 같은 시작 명령을 한 번 더 실행. 녹화는 무사)

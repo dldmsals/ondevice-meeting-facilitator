@@ -28,7 +28,7 @@
 | `code/score2.py`, `code/score_q6.py` | 채점 |
 | `code/run_*.sh` | 단계별 실행 |
 | `results_v2/scores_q*/DECISION.md` | 단계마다 다음 조건을 고른 근거 |
-| `received_package_E0-E9/` | 받은 실험 계획 묶음. [`prompt_package`](../prompt_package/)가 이 계획대로 돌린 것이다 |
+| `plan_E0-E9/` | 실험 계획 묶음. [`prompt_package`](../prompt_package/)가 이 계획대로 돌린 것이다 |
 
 ## 이어진 것
 

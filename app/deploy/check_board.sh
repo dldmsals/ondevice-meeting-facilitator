@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# 녹화·시연 전 보드 점검 (11-30, 사용자 "1~6번 진행" — 회의마다 시작 전에 확인).
-#   맥에서:  ssh -o ControlPath=~/.ssh/cm-rubik ubuntu@<보드> 'bash ~/eunmin_작업/데모/check_board.sh'
+# 녹화·시연 전 보드 점검 (11-30, 회의마다 시작 전에 확인).
+#   맥에서:  ssh -o ControlPath=~/.ssh/cm-rubik ubuntu@<보드> 'bash ~/meeting_ai/데모/check_board.sh'
 # 확인: NPU 분류기 실제 실행 · 저장 공간 · 마이크·카메라·사운드바 · 남은 우리 프로세스 · 시계 · 잠금
 ok=1
 # NPU: CmaFree 숫자만 보면 안 된다 — 파일 캐시가 CMA를 잠깐 쓰다가 NPU가 필요하면 비켜 준다(11-30 확인: CmaFree 45MB에서도 정상).
 # 11-26처럼 실제로 샌 경우는 프로세스 없이 '사용' 메모리가 수 GB였다 → 실제로 분류기를 NPU에 올려 한 번 돌려 본다(약 5초).
 used=$(free -m | awk '/^Mem:/{print $3}')
-npu=$(cd ~/eunmin_작업/분류기 && timeout 90 ~/eunmin_작업/venv/bin/python -c "
+npu=$(cd ~/meeting_ai/분류기 && timeout 90 ~/meeting_ai/venv/bin/python -c "
 import os
 from cls_npu import RelevanceNPU
 try:

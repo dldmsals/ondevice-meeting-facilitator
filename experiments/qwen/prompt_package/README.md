@@ -1,7 +1,7 @@
 # prompt_package — 받은 계획(E0~E9)대로 돌린 Qwen 판단 · 개입 게이트 실험
 
 - 언제: 2026-10-24, RUBIK Pi 3 GPU
-- 질문: 받은 실험 묶음([`../input_format/received_package_E0-E9/`](../input_format/received_package_E0-E9/))의 프롬프트로 3 · 4분류, 입력 구조, 안건 세밀도, 턴 수, 시간 정보, 출력 강제를 바꾸면 무엇이 달라지는가
+- 질문: 실험 계획 묶음([`../input_format/plan_E0-E9/`](../input_format/plan_E0-E9/))의 프롬프트로 3 · 4분류, 입력 구조, 안건 세밀도, 턴 수, 시간 정보, 출력 강제를 바꾸면 무엇이 달라지는가
 - 여기의 E0~E9는 이 묶음 안의 번호다. 저장소의 실험 번호(E09~E49)와 다르다
 
 ## 결과

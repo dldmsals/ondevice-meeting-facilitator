@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Per-turn table (classifier / Qwen / speaker) for each recorded meeting, from teammate's pipeline outputs (read only).
+"""Per-turn table (classifier / Qwen / speaker) for each recorded meeting, from the pipeline outputs (read only).
 Inputs: scratchpad/eun/*.jsonl (event lines copied from the board). Output: 장치확인/턴별결과/*.txt, *.csv"""
 import csv, datetime, json, os
 
@@ -32,8 +32,8 @@ MEETINGS = [
          camrun="없음 (영상은 있지만 카메라 화자 분리를 돌린 적 없음)"),
     dict(key="free_goodmeeting_1130", title="free_goodmeeting_1130 — 2인 자유 회의 '좋은 회의'", date="2026-11-30 00:37 KST",
          base="gm_live_fac.jsonl", base_utts="gm_live_utts.jsonl", cam="gm_cam_lag.jsonl", t0=1795966639756,
-         names={0: "은민", 1: "지원"},
-         seats="마이크 등록 각도 은민 95.9°, 지원 93.4° (거의 같아 마이크만으로는 구분 어려움). 카메라: 은민 134°, 지원 49°",
+         names={0: "참석자 A", 1: "참석자 B"},
+         seats="마이크 등록 각도 참석자 A 95.9°, 참석자 B 93.4° (거의 같아 마이크만으로는 구분 어려움). 카메라: 참석자 A 134°, 참석자 B 49°",
          run="회의 당시 실시간 실행 (board_live.py + facilitator.py)",
          camrun="E25 2차 (11-30, 카메라 0.8초 늦음 보정판, goodmeeting_cam_lag.jsonl)"),
 ]

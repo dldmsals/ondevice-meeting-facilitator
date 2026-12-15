@@ -4,7 +4,7 @@
 모델: 팀 공용 NPU 모델(Qualcomm AI Hub MediaPipe face_landmark_detector, 192×192 → 468점) 또는
 MediaPipe Face Landmarker 묶음 안의 478점 모델(face_landmarks_detector_478.tflite, 256×256). 입력 크기·형식은 모델에서 읽는다.
 
-  cd ~/eunmin_작업/E13 && taskset -c 0-3 .venv/bin/python npu_landmark.py --replay replay --cam 결과/trial01_mac_cam.jsonl \
+  cd ~/meeting_ai/E13 && taskset -c 0-3 .venv/bin/python npu_landmark.py --replay replay --cam 결과/trial01_mac_cam.jsonl \
       --model ~/rubik-model-collision/models/vision/w8a8/mediapipe_face-tflite-w8a8/face_landmark_detector.tflite --backend htp \
       --out 결과/npu_w8a8
 
