@@ -10,6 +10,7 @@
 | [`04_hardware/`](04_hardware/) | [14 화자 분리 동기 녹화](04_hardware/14_화자분리_동기녹화.md) · [17 자유 회의 녹화 시나리오](04_hardware/17_자유회의_녹화_시나리오.md) · [18 기사 검토 — 실시간 음성 · 온디바이스](04_hardware/18_기사검토_실시간음성_온디바이스.md) · [19 TTS API 후보](04_hardware/19_TTS_API_후보.md) |
 | [`05_presentation/`](05_presentation/) | [20 개입 문구 레퍼런스 · 설문안](05_presentation/20_개입문구_레퍼런스_설문안.md) · [21 발표 슬라이드 구성안](05_presentation/21_발표_슬라이드_구성안.md) · [22 최종 발표 대본](05_presentation/22_최종발표_대본.md) · [`figures/`](05_presentation/figures/) 개입 시점 설문 그래프 · [`screenshots/`](05_presentation/screenshots/) 서비스 화면(가짜 회의 데이터로 찍음) |
 | [`decisions.md`](decisions.md) | 결정 기록 D-001~ (날짜 · 결정 · 이유 · 버린 대안 · 상태 · 근거) |
+| [`progress_log.md`](progress_log.md) | 진행 기록 요약 — 9월 기획부터 12월 발표 · 저장소 정리까지 날짜 순서 |
 
 ## 올리지 않은 것
 
