@@ -23,7 +23,7 @@
     <td align="center"><img src="docs/05_presentation/screenshots/5_회의끝요약.png" width="190" alt="회의 끝 요약"/><br/><sub>회의 끝 요약</sub></td>
   </tr>
 </table>
-<p align="center"><sub>휴대폰 브라우저 화면 (가짜 회의 데이터로 찍음)</sub></p>
+<p align="center"><sub>휴대폰 브라우저 화면</sub></p>
 
 ## 주요 기능
 
